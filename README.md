@@ -18,10 +18,6 @@ Stellar is a FastAPI service for creating and managing resumes, including person
 work experience, education, skills, languages, projects, and certifications. It supports
 JWT authentication and PDF generation with six templates and English, Russian, and Latvian.
 
-## Technology stack
-
-Python 3.14 · FastAPI · SQLModel · PostgreSQL 18 · Redis 8 · JWT · WeasyPrint · Docker Compose
-
 ## Run with Docker Compose
 
 Create `.env` from the provided example and set your own secure values for

@@ -47,7 +47,7 @@ DATABASE_URL = (
 # pool_pre_ping=True checks connections before using them.
 engine = create_async_engine(
     DATABASE_URL,
-    echo=True,
+    echo=False,
     pool_pre_ping=True,
 )
 
