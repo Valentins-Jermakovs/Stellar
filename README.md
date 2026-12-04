@@ -2,10 +2,6 @@
 
 ![Stellar](./banner.png)
 
-# Stellar
-
-**REST API for creating and managing resumes, with PDF export using customizable templates.**
-
 [![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![SQLModel](https://img.shields.io/badge/SQLModel-e92063?style=flat-square)](https://sqlmodel.tiangolo.com/)
