@@ -1,73 +1,57 @@
-# ==============================
-# CV schemas
-# ==============================
+"""Public schema exports for the application."""
 
+# CV schemas
 from .cv import (
+    CVCertificationCreate,
+    CVCertificationRead,
+    CVCertificationUpdate,
     CVCreate,
-    CVUpdate,
-    CVRead,
-    CVPersonalInfoCreate,
-    CVPersonalInfoUpdate,
-    CVPersonalInfoRead,
-    CVExperienceCreate,
-    CVExperienceUpdate,
-    CVExperienceRead,
+    CVDetailRead,
     CVEducationCreate,
-    CVEducationUpdate,
     CVEducationRead,
-    SkillCreate,
-    SkillRead,
-    CVSkillCreate,
-    CVSkillUpdate,
-    CVSkillRead,
+    CVEducationUpdate,
+    CVExperienceCreate,
+    CVExperienceRead,
+    CVExperienceUpdate,
+    CVLanguageCreate,
+    CVLanguageDetailRead,
+    CVLanguageRead,
+    CVLanguageUpdate,
+    CVPageRead,
+    CVPersonalInfoCreate,
+    CVPersonalInfoRead,
+    CVPersonalInfoUpdate,
     CVProjectCreate,
-    CVProjectUpdate,
     CVProjectRead,
+    CVProjectUpdate,
+    CVRead,
+    CVSkillCreate,
+    CVSkillDetailRead,
+    CVSkillRead,
+    CVSkillUpdate,
+    CVUpdate,
     LanguageCreate,
     LanguageRead,
-    CVLanguageCreate,
-    CVLanguageUpdate,
-    CVLanguageRead,
-    CVCertificationCreate,
-    CVCertificationUpdate,
-    CVCertificationRead,
-    CVSkillDetailRead,
-    CVLanguageDetailRead,
-    CVDetailRead,
-    CVPageRead,
+    SkillCreate,
+    SkillRead,
 )
 
-
-# ==============================
 # Document schemas
-# ==============================
-
 from .document import (
     CVDocument,
     CVDocumentLanguage,
     CVDocumentSkill,
 )
 
-
-# ==============================
 # Template schemas
-# ==============================
-
 from .template import (
     CVGenerateRequest,
-    CVTemplate,
     CVLocale,
+    CVTemplate,
 )
 
-
-# ==============================
 # Statistics schemas
-# ==============================
-
 from .statistics import CVStatistics
 
-# ==============================
 # Metrics schemas
-# ==============================
-
 from .metrics import SystemMetricsResponse

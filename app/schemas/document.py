@@ -1,13 +1,6 @@
-# ==============================
-# Library imports
-# ==============================
+"""Schemas for assembling CV data into exportable documents."""
 
 from pydantic import BaseModel
-
-
-# ==============================
-# Application imports
-# ==============================
 
 from .cv import (
     CVCertificationRead,
@@ -16,15 +9,12 @@ from .cv import (
     CVPersonalInfoRead,
     CVProjectRead,
 )
-
 from .template import CVTemplate
 
 
-# ==============================
-# CV document schemas
-# ==============================
-
 class CVDocumentSkill(BaseModel):
+    """Skill information included in a CV document."""
+
     id: int
     name: str
     level: str | None
@@ -32,6 +22,8 @@ class CVDocumentSkill(BaseModel):
 
 
 class CVDocumentLanguage(BaseModel):
+    """Language information included in a CV document."""
+
     id: int
     name: str
     proficiency: str
@@ -39,6 +31,8 @@ class CVDocumentLanguage(BaseModel):
 
 
 class CVDocument(BaseModel):
+    """Complete CV data prepared for document generation."""
+
     cv_id: int
     user_id: int
     title: str
@@ -46,15 +40,10 @@ class CVDocument(BaseModel):
     personal_info: CVPersonalInfoRead | None
 
     experience: list[CVExperienceRead]
-
     education: list[CVEducationRead]
-
     skills: list[CVDocumentSkill]
-
     projects: list[CVProjectRead]
-
     languages: list[CVDocumentLanguage]
-
     certifications: list[CVCertificationRead]
 
     template: CVTemplate

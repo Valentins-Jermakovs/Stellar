@@ -1,15 +1,8 @@
-# ==============================
-# Library imports
-# ==============================
-
 from pydantic import BaseModel
 
 
-# ==============================
-# CV statistics schemas
-# ==============================
-
 class CVStatistics(BaseModel):
+    """Aggregated statistics for a user's CVs."""
 
     total_cvs: int
 
