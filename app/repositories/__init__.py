@@ -1,21 +1,5 @@
-# ==============================
-# Base repository
-# ==============================
-
 from .base import BaseRepository
-
-
-# ==============================
-# Cache repository
-# ==============================
-
 from .cache import CacheRepository
-
-
-# ==============================
-# CV repositories
-# ==============================
-
 from .cv import (
     CVCertificationRepository,
     CVEducationRepository,
@@ -28,17 +12,5 @@ from .cv import (
     LanguageRepository,
     SkillRepository,
 )
-
-
-# ==============================
-# User repository
-# ==============================
-
-from .user import UserRepository
-
-
-# ==============================
-# Statistics repository
-# ==============================
-
 from .statistics import StatisticsRepository
+from .user import UserRepository

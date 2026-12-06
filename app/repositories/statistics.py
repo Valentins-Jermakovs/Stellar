@@ -1,18 +1,5 @@
-# ==============================
-# Library imports
-# ==============================
-
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from sqlmodel import (
-    func,
-    select,
-)
-
-
-# ==============================
-# Application imports
-# ==============================
+from sqlmodel import func, select
 
 from app.models import (
     CV,
@@ -25,124 +12,73 @@ from app.models import (
 )
 
 
-# ==============================
-# Statistics repository
-# ==============================
-
 class StatisticsRepository:
-    """
-    Provide database operations for CV statistics.
-    """
+    """Repository for CV statistics."""
 
-    def __init__(
-        self,
-        session: AsyncSession,
-    ):
-        """
-        Initialize the repository with a database session.
-        """
-
+    def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_user_statistics(
-        self,
-        user_id: int,
-    ) -> dict[str, int]:
-        """
-        Return aggregated statistics for a user's CVs.
-        """
+    async def get_user_statistics(self, user_id: int) -> dict[str, int]:
+        """Retrieve aggregated statistics for a user's CVs."""
 
-        total_cvs_result = await self.session.execute(
+        total_cvs = (
             select(func.count(CV.id))
-            .where(
-                CV.user_id == user_id
-            )
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_experience_result = await self.session.execute(
+        total_experience = (
             select(func.count(CVExperience.id))
-            .join(
-                CV,
-                CV.id == CVExperience.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
-            )
+            .join(CV, CV.id == CVExperience.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_education_result = await self.session.execute(
+        total_education = (
             select(func.count(CVEducation.id))
-            .join(
-                CV,
-                CV.id == CVEducation.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
-            )
+            .join(CV, CV.id == CVEducation.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_projects_result = await self.session.execute(
+        total_projects = (
             select(func.count(CVProject.id))
-            .join(
-                CV,
-                CV.id == CVProject.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
-            )
+            .join(CV, CV.id == CVProject.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_skills_result = await self.session.execute(
+        total_skills = (
             select(func.count(CVSkill.skill_id))
-            .join(
-                CV,
-                CV.id == CVSkill.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
-            )
+            .join(CV, CV.id == CVSkill.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_languages_result = await self.session.execute(
+        total_languages = (
             select(func.count(CVLanguage.language_id))
-            .join(
-                CV,
-                CV.id == CVLanguage.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
-            )
+            .join(CV, CV.id == CVLanguage.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
         )
 
-        total_certifications_result = await self.session.execute(
+        total_certifications = (
             select(func.count(CVCertification.id))
-            .join(
-                CV,
-                CV.id == CVCertification.cv_id,
-            )
-            .where(
-                CV.user_id == user_id
+            .join(CV, CV.id == CVCertification.cv_id)
+            .where(CV.user_id == user_id)
+            .scalar_subquery()
+        )
+
+        result = await self.session.execute(
+            select(
+                total_cvs.label("total_cvs"),
+                total_experience.label("total_experience"),
+                total_education.label("total_education"),
+                total_projects.label("total_projects"),
+                total_skills.label("total_skills"),
+                total_languages.label("total_languages"),
+                total_certifications.label("total_certifications"),
             )
         )
 
-        return {
-            "total_cvs": total_cvs_result.scalar_one(),
-            "total_experience": (
-                total_experience_result.scalar_one()
-            ),
-            "total_education": (
-                total_education_result.scalar_one()
-            ),
-            "total_projects": (
-                total_projects_result.scalar_one()
-            ),
-            "total_skills": (
-                total_skills_result.scalar_one()
-            ),
-            "total_languages": (
-                total_languages_result.scalar_one()
-            ),
-            "total_certifications": (
-                total_certifications_result.scalar_one()
-            ),
-        }
+        return dict(result.one()._mapping)

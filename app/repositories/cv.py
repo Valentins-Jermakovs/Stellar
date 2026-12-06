@@ -1,20 +1,7 @@
-# ==============================
-# Library imports
-# ==============================
-
 from datetime import date
 
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from sqlmodel import (
-    func,
-    select,
-)
-
-
-# ==============================
-# Application imports
-# ==============================
+from sqlmodel import func, select
 
 from app.models import (
     CV,
@@ -32,51 +19,27 @@ from app.models import (
 from .base import BaseRepository
 
 
-# ==============================
-# CV repository
-# ==============================
-
 class CVRepository(BaseRepository[CV]):
-    """
-    Provide database operations for CV entities.
-    """
+    """Repository for CV entities."""
 
     model = CV
 
-    async def get_by_user_id(
-        self,
-        user_id: int,
-    ) -> list[CV]:
-        """
-        Return all CVs belonging to a user.
-        """
+    async def get_by_user_id(self, user_id: int) -> list[CV]:
+        """Retrieve all CVs belonging to a user."""
 
         result = await self.session.execute(
             select(CV)
-            .where(
-                CV.user_id == user_id
-            )
-            .order_by(
-                CV.updated_at.desc()
-            )
+            .where(CV.user_id == user_id)
+            .order_by(CV.updated_at.desc())
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
-    async def get_by_title(
-        self,
-        title: str,
-    ) -> CV | None:
-        """
-        Return a CV by title, if it exists.
-        """
+    async def get_by_title(self, title: str) -> CV | None:
+        """Retrieve a CV by title."""
 
         result = await self.session.execute(
-            select(CV).where(
-                CV.title == title
-            )
+            select(CV).where(CV.title == title)
         )
 
         return result.scalar_one_or_none()
@@ -86,9 +49,7 @@ class CVRepository(BaseRepository[CV]):
         cv_id: int,
         user_id: int,
     ) -> CV | None:
-        """
-        Return a user's CV by ID.
-        """
+        """Retrieve a user's CV by ID."""
 
         result = await self.session.execute(
             select(CV).where(
@@ -106,66 +67,38 @@ class CVRepository(BaseRepository[CV]):
         offset: int,
         limit: int,
     ) -> tuple[list[CV], int]:
-        """
-        Search a user's CVs and return the results with total count.
-        """
+        """Search a user's CVs and return the total count."""
 
-        filters = [
-            CV.user_id == user_id,
-        ]
-
-        if query:
-            filters.append(
-                CV.title.ilike(
-                    f"%{query}%"
-                )
-            )
-
-        total_result = await self.session.execute(
-            select(func.count())
-            .select_from(CV)
-            .where(*filters)
+        statement = select(CV).where(CV.user_id == user_id)
+        count_statement = select(func.count()).select_from(CV).where(
+            CV.user_id == user_id
         )
 
+        if query:
+            search_filter = CV.title.ilike(f"%{query}%")
+            statement = statement.where(search_filter)
+            count_statement = count_statement.where(search_filter)
+
+        total_result = await self.session.execute(count_statement)
         total = total_result.scalar_one()
 
         result = await self.session.execute(
-            select(CV)
-            .where(*filters)
-            .order_by(
-                CV.updated_at.desc()
-            )
+            statement
+            .order_by(CV.updated_at.desc())
             .offset(offset)
             .limit(limit)
         )
 
-        cvs = list(
-            result.scalars().all()
-        )
-
-        return cvs, total
+        return list(result.scalars().all()), total
 
 
-# ==============================
-# CV personal information repository
-# ==============================
-
-class CVPersonalInfoRepository(
-    BaseRepository[CVPersonalInfo]
-):
-    """
-    Provide database operations for CV personal information.
-    """
+class CVPersonalInfoRepository(BaseRepository[CVPersonalInfo]):
+    """Repository for CV personal information."""
 
     model = CVPersonalInfo
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> CVPersonalInfo | None:
-        """
-        Return personal information for a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> CVPersonalInfo | None:
+        """Retrieve personal information for a CV."""
 
         result = await self.session.execute(
             select(CVPersonalInfo).where(
@@ -176,40 +109,21 @@ class CVPersonalInfoRepository(
         return result.scalar_one_or_none()
 
 
-# ==============================
-# CV experience repository
-# ==============================
-
-class CVExperienceRepository(
-    BaseRepository[CVExperience]
-):
-    """
-    Provide database operations for CV experience entries.
-    """
+class CVExperienceRepository(BaseRepository[CVExperience]):
+    """Repository for CV experience entries."""
 
     model = CVExperience
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVExperience]:
-        """
-        Return all experience entries for a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVExperience]:
+        """Retrieve all experience entries for a CV."""
 
         result = await self.session.execute(
             select(CVExperience)
-            .where(
-                CVExperience.cv_id == cv_id
-            )
-            .order_by(
-                CVExperience.sort_order
-            )
+            .where(CVExperience.cv_id == cv_id)
+            .order_by(CVExperience.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_duplicate(
         self,
@@ -219,64 +133,38 @@ class CVExperienceRepository(
         start_date: date,
         exclude_id: int | None = None,
     ) -> CVExperience | None:
-        """
-        Return a duplicate experience entry, if one exists.
-        """
+        """Find a duplicate experience entry."""
 
-        filters = [
+        statement = select(CVExperience).where(
             CVExperience.cv_id == cv_id,
             CVExperience.company == company,
             CVExperience.position == position,
             CVExperience.start_date == start_date,
-        ]
+        )
 
         if exclude_id is not None:
-            filters.append(
-                CVExperience.id != exclude_id
-            )
+            statement = statement.where(CVExperience.id != exclude_id)
 
-        result = await self.session.execute(
-            select(CVExperience)
-            .where(*filters)
-        )
+        result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
 
 
-# ==============================
-# CV education repository
-# ==============================
-
-class CVEducationRepository(
-    BaseRepository[CVEducation]
-):
-    """
-    Provide database operations for CV education entries.
-    """
+class CVEducationRepository(BaseRepository[CVEducation]):
+    """Repository for CV education entries."""
 
     model = CVEducation
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVEducation]:
-        """
-        Return all education entries for a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVEducation]:
+        """Retrieve all education entries for a CV."""
 
         result = await self.session.execute(
             select(CVEducation)
-            .where(
-                CVEducation.cv_id == cv_id
-            )
-            .order_by(
-                CVEducation.sort_order
-            )
+            .where(CVEducation.cv_id == cv_id)
+            .order_by(CVEducation.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_duplicate(
         self,
@@ -287,54 +175,34 @@ class CVEducationRepository(
         start_date: date | None,
         exclude_id: int | None = None,
     ) -> CVEducation | None:
-        """
-        Return a duplicate education entry, if one exists.
-        """
+        """Find a duplicate education entry."""
 
-        filters = [
+        statement = select(CVEducation).where(
             CVEducation.cv_id == cv_id,
             CVEducation.institution == institution,
             CVEducation.degree == degree,
             CVEducation.field_of_study == field_of_study,
             CVEducation.start_date == start_date,
-        ]
+        )
 
         if exclude_id is not None:
-            filters.append(
-                CVEducation.id != exclude_id
-            )
+            statement = statement.where(CVEducation.id != exclude_id)
 
-        result = await self.session.execute(
-            select(CVEducation)
-            .where(*filters)
-        )
+        result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
 
 
-# ==============================
-# Skill repository
-# ==============================
-
 class SkillRepository(BaseRepository[Skill]):
-    """
-    Provide database operations for reusable skills.
-    """
+    """Repository for reusable skills."""
 
     model = Skill
 
-    async def get_by_name(
-        self,
-        name: str,
-    ) -> Skill | None:
-        """
-        Return a skill by name.
-        """
+    async def get_by_name(self, name: str) -> Skill | None:
+        """Retrieve a skill by name."""
 
         result = await self.session.execute(
-            select(Skill).where(
-                Skill.name == name
-            )
+            select(Skill).where(Skill.name == name)
         )
 
         return result.scalar_one_or_none()
@@ -344,59 +212,28 @@ class SkillRepository(BaseRepository[Skill]):
         query: str | None = None,
         limit: int = 10,
     ) -> list[Skill]:
-        """
-        Return skills matching the search query.
-        """
+        """Search skills by name."""
 
-        filters = []
+        statement = select(Skill).order_by(Skill.name).limit(limit)
 
         if query:
-            filters.append(
-                Skill.name.ilike(
-                    f"%{query}%"
-                )
+            statement = statement.where(
+                Skill.name.ilike(f"%{query}%")
             )
 
-        result = await self.session.execute(
-            select(Skill)
-            .where(*filters)
-            .order_by(
-                Skill.name
-            )
-            .limit(limit)
-        )
+        result = await self.session.execute(statement)
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
-
-# ==============================
-# CV skill repository
-# ==============================
 
 class CVSkillRepository:
-    """
-    Provide database operations for CV-to-skill associations.
-    """
+    """Repository for CV-to-skill associations."""
 
-    def __init__(
-        self,
-        session: AsyncSession,
-    ):
-        """
-        Initialize the repository with a database session.
-        """
-
+    def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(
-        self,
-        cv_skill: CVSkill,
-    ) -> CVSkill:
-        """
-        Create a CV-to-skill association.
-        """
+    async def create(self, cv_skill: CVSkill) -> CVSkill:
+        """Create a CV-to-skill association."""
 
         self.session.add(cv_skill)
         await self.session.flush()
@@ -408,9 +245,7 @@ class CVSkillRepository:
         cv_id: int,
         skill_id: int,
     ) -> CVSkill | None:
-        """
-        Return a CV-to-skill association.
-        """
+        """Retrieve a CV-to-skill association."""
 
         result = await self.session.execute(
             select(CVSkill).where(
@@ -421,115 +256,61 @@ class CVSkillRepository:
 
         return result.scalar_one_or_none()
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVSkill]:
-        """
-        Return all skill associations for a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVSkill]:
+        """Retrieve all skill associations for a CV."""
 
         result = await self.session.execute(
             select(CVSkill)
-            .where(
-                CVSkill.cv_id == cv_id
-            )
-            .order_by(
-                CVSkill.sort_order
-            )
+            .where(CVSkill.cv_id == cv_id)
+            .order_by(CVSkill.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_with_skills(
         self,
         cv_id: int,
     ) -> list[tuple[CVSkill, Skill]]:
-        """
-        Return skill associations together with their skills.
-        """
+        """Retrieve skill associations with their corresponding skills."""
 
         result = await self.session.execute(
-            select(
-                CVSkill,
-                Skill,
-            )
-            .join(
-                Skill,
-                Skill.id == CVSkill.skill_id,
-            )
-            .where(
-                CVSkill.cv_id == cv_id
-            )
-            .order_by(
-                CVSkill.sort_order
-            )
+            select(CVSkill, Skill)
+            .join(Skill, Skill.id == CVSkill.skill_id)
+            .where(CVSkill.cv_id == cv_id)
+            .order_by(CVSkill.sort_order)
         )
 
-        return list(
-            result.all()
-        )
+        return list(result.all())
 
-    async def update(
-        self,
-        cv_skill: CVSkill,
-    ) -> CVSkill:
-        """
-        Flush changes to a CV-to-skill association.
-        """
+    async def update(self, cv_skill: CVSkill) -> CVSkill:
+        """Flush changes to a CV-to-skill association."""
 
         await self.session.flush()
 
         return cv_skill
 
-    async def delete(
-        self,
-        cv_skill: CVSkill,
-    ) -> None:
-        """
-        Delete a CV-to-skill association.
-        """
+    async def delete(self, cv_skill: CVSkill) -> None:
+        """Delete a CV-to-skill association."""
 
         await self.session.delete(cv_skill)
         await self.session.flush()
 
 
-# ==============================
-# CV project repository
-# ==============================
-
-class CVProjectRepository(
-    BaseRepository[CVProject]
-):
-    """
-    Provide database operations for CV project entries.
-    """
+class CVProjectRepository(BaseRepository[CVProject]):
+    """Repository for CV project entries."""
 
     model = CVProject
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVProject]:
-        """
-        Return all projects associated with a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVProject]:
+        """Retrieve all projects associated with a CV."""
 
         result = await self.session.execute(
             select(CVProject)
-            .where(
-                CVProject.cv_id == cv_id
-            )
-            .order_by(
-                CVProject.sort_order
-            )
+            .where(CVProject.cv_id == cv_id)
+            .order_by(CVProject.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_duplicate(
         self,
@@ -537,53 +318,31 @@ class CVProjectRepository(
         name: str,
         exclude_id: int | None = None,
     ) -> CVProject | None:
-        """
-        Return a duplicate project in a CV, if one exists.
-        """
+        """Find a duplicate project in a CV."""
 
-        filters = [
+        statement = select(CVProject).where(
             CVProject.cv_id == cv_id,
             CVProject.name == name,
-        ]
+        )
 
         if exclude_id is not None:
-            filters.append(
-                CVProject.id != exclude_id
-            )
+            statement = statement.where(CVProject.id != exclude_id)
 
-        result = await self.session.execute(
-            select(CVProject)
-            .where(*filters)
-        )
+        result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
 
 
-# ==============================
-# Language repository
-# ==============================
-
-class LanguageRepository(
-    BaseRepository[Language]
-):
-    """
-    Provide database operations for reusable languages.
-    """
+class LanguageRepository(BaseRepository[Language]):
+    """Repository for reusable languages."""
 
     model = Language
 
-    async def get_by_name(
-        self,
-        name: str,
-    ) -> Language | None:
-        """
-        Return a language by name.
-        """
+    async def get_by_name(self, name: str) -> Language | None:
+        """Retrieve a language by name."""
 
         result = await self.session.execute(
-            select(Language).where(
-                Language.name == name
-            )
+            select(Language).where(Language.name == name)
         )
 
         return result.scalar_one_or_none()
@@ -593,59 +352,28 @@ class LanguageRepository(
         query: str | None = None,
         limit: int = 10,
     ) -> list[Language]:
-        """
-        Return languages matching the search query.
-        """
+        """Search languages by name."""
 
-        filters = []
+        statement = select(Language).order_by(Language.name).limit(limit)
 
         if query:
-            filters.append(
-                Language.name.ilike(
-                    f"%{query}%"
-                )
+            statement = statement.where(
+                Language.name.ilike(f"%{query}%")
             )
 
-        result = await self.session.execute(
-            select(Language)
-            .where(*filters)
-            .order_by(
-                Language.name
-            )
-            .limit(limit)
-        )
+        result = await self.session.execute(statement)
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
-
-# ==============================
-# CV language repository
-# ==============================
 
 class CVLanguageRepository:
-    """
-    Provide database operations for CV-to-language associations.
-    """
+    """Repository for CV-to-language associations."""
 
-    def __init__(
-        self,
-        session: AsyncSession,
-    ):
-        """
-        Initialize the repository with a database session.
-        """
-
+    def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(
-        self,
-        cv_language: CVLanguage,
-    ) -> CVLanguage:
-        """
-        Create a CV-to-language association.
-        """
+    async def create(self, cv_language: CVLanguage) -> CVLanguage:
+        """Create a CV-to-language association."""
 
         self.session.add(cv_language)
         await self.session.flush()
@@ -657,9 +385,7 @@ class CVLanguageRepository:
         cv_id: int,
         language_id: int,
     ) -> CVLanguage | None:
-        """
-        Return a CV-to-language association.
-        """
+        """Retrieve a CV-to-language association."""
 
         result = await self.session.execute(
             select(CVLanguage).where(
@@ -670,115 +396,61 @@ class CVLanguageRepository:
 
         return result.scalar_one_or_none()
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVLanguage]:
-        """
-        Return all language associations for a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVLanguage]:
+        """Retrieve all language associations for a CV."""
 
         result = await self.session.execute(
             select(CVLanguage)
-            .where(
-                CVLanguage.cv_id == cv_id
-            )
-            .order_by(
-                CVLanguage.sort_order
-            )
+            .where(CVLanguage.cv_id == cv_id)
+            .order_by(CVLanguage.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_with_languages(
         self,
         cv_id: int,
     ) -> list[tuple[CVLanguage, Language]]:
-        """
-        Return language associations together with their languages.
-        """
+        """Retrieve language associations with their corresponding languages."""
 
         result = await self.session.execute(
-            select(
-                CVLanguage,
-                Language,
-            )
-            .join(
-                Language,
-                Language.id == CVLanguage.language_id,
-            )
-            .where(
-                CVLanguage.cv_id == cv_id
-            )
-            .order_by(
-                CVLanguage.sort_order
-            )
+            select(CVLanguage, Language)
+            .join(Language, Language.id == CVLanguage.language_id)
+            .where(CVLanguage.cv_id == cv_id)
+            .order_by(CVLanguage.sort_order)
         )
 
-        return list(
-            result.all()
-        )
+        return list(result.all())
 
-    async def update(
-        self,
-        cv_language: CVLanguage,
-    ) -> CVLanguage:
-        """
-        Flush changes to a CV-to-language association.
-        """
+    async def update(self, cv_language: CVLanguage) -> CVLanguage:
+        """Flush changes to a CV-to-language association."""
 
         await self.session.flush()
 
         return cv_language
 
-    async def delete(
-        self,
-        cv_language: CVLanguage,
-    ) -> None:
-        """
-        Delete a CV-to-language association.
-        """
+    async def delete(self, cv_language: CVLanguage) -> None:
+        """Delete a CV-to-language association."""
 
         await self.session.delete(cv_language)
         await self.session.flush()
 
 
-# ==============================
-# CV certification repository
-# ==============================
-
-class CVCertificationRepository(
-    BaseRepository[CVCertification]
-):
-    """
-    Provide database operations for CV certification entries.
-    """
+class CVCertificationRepository(BaseRepository[CVCertification]):
+    """Repository for CV certification entries."""
 
     model = CVCertification
 
-    async def get_by_cv_id(
-        self,
-        cv_id: int,
-    ) -> list[CVCertification]:
-        """
-        Return all certifications associated with a CV.
-        """
+    async def get_by_cv_id(self, cv_id: int) -> list[CVCertification]:
+        """Retrieve all certifications associated with a CV."""
 
         result = await self.session.execute(
             select(CVCertification)
-            .where(
-                CVCertification.cv_id == cv_id
-            )
-            .order_by(
-                CVCertification.sort_order
-            )
+            .where(CVCertification.cv_id == cv_id)
+            .order_by(CVCertification.sort_order)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def get_duplicate(
         self,
@@ -786,24 +458,18 @@ class CVCertificationRepository(
         name: str,
         exclude_id: int | None = None,
     ) -> CVCertification | None:
-        """
-        Return a duplicate certification in a CV, if one exists.
-        """
+        """Find a duplicate certification in a CV."""
 
-        filters = [
+        statement = select(CVCertification).where(
             CVCertification.cv_id == cv_id,
             CVCertification.name == name,
-        ]
+        )
 
-        # Ignore the current certification when checking during an update.
         if exclude_id is not None:
-            filters.append(
+            statement = statement.where(
                 CVCertification.id != exclude_id
             )
 
-        result = await self.session.execute(
-            select(CVCertification)
-            .where(*filters)
-        )
+        result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()

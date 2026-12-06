@@ -1,36 +1,14 @@
-# ==============================
-# Library imports
-# ==============================
-
 from redis.asyncio import Redis
 
 
-# ==============================
-# Cache repository
-# ==============================
-
 class CacheRepository:
-    """
-    Provide Redis cache operations.
-    """
+    """Repository providing Redis cache operations."""
 
-    def __init__(
-        self,
-        redis: Redis,
-    ):
-        """
-        Initialize the repository with a Redis client.
-        """
+    def __init__(self, redis: Redis):
+        self.redis: Redis = redis
 
-        self.redis = redis
-
-    async def get(
-        self,
-        key: str,
-    ) -> str | None:
-        """
-        Return the cached value for a key, if it exists.
-        """
+    async def get(self, key: str) -> str | None:
+        """Retrieve a cached value."""
 
         return await self.redis.get(key)
 
@@ -40,49 +18,24 @@ class CacheRepository:
         value: str,
         expire: int | None = None,
     ) -> None:
-        """
-        Store a value in the cache with an optional expiration.
-        """
+        """Store a value with an optional expiration."""
 
-        await self.redis.set(
-            key,
-            value,
-            ex=expire,
-        )
+        await self.redis.set(key, value, ex=expire)
 
-    async def delete(
-        self,
-        key: str,
-    ) -> None:
-        """
-        Delete a value from the cache.
-        """
+    async def delete(self, key: str) -> None:
+        """Delete a cached value."""
 
         await self.redis.delete(key)
 
-    async def delete_pattern(
-        self,
-        pattern: str,
-    ) -> None:
-        """
-        Delete all keys matching the given pattern.
-        """
+    async def delete_pattern(self, pattern: str) -> None:
+        """Delete all keys matching a pattern."""
 
         keys = await self.redis.keys(pattern)
 
         if keys:
-            await self.redis.delete(
-                *keys
-            )
+            await self.redis.delete(*keys)
 
-    async def exists(
-        self,
-        key: str,
-    ) -> bool:
-        """
-        Return whether a key exists in the cache.
-        """
+    async def exists(self, key: str) -> bool:
+        """Check whether a key exists."""
 
-        return bool(
-            await self.redis.exists(key)
-        )
+        return bool(await self.redis.exists(key))
