@@ -1,19 +1,15 @@
 @import url("../../fonts/fonts.css");
 
-/* ==============================
-   Page
-   ============================== */
-
 @page {
     size: A4;
     margin: 8mm 0;
     background: linear-gradient(
         to right,
-        #161616 0,
-        #161616 68mm,
+        #f3f6fa 0,
+        #f3f6fa 68mm,
         #0f62fe 68mm,
-        #0f62fe 69.6mm,
-        #ffffff 69.6mm
+        #0f62fe 69.2mm,
+        #ffffff 69.2mm
     );
 }
 
@@ -21,47 +17,34 @@
     margin-top: 0;
 }
 
-/* ==============================
-   Global styles
-   ============================== */
+:root {
+    --color-text: #161616;
+    --color-heading: #161616;
+    --color-secondary: #393939;
+    --color-muted: #6f6f6f;
+
+    --color-accent: #0f62fe;
+    --color-accent-strong: #0043ce;
+    --color-accent-light: #d0e2ff;
+    --color-accent-soft: #e8f1ff;
+
+    --color-border: #dfe3e8;
+    --color-surface: #f4f7fb;
+    --color-white: #ffffff;
+
+    --color-sidebar-text: #161616;
+    --color-sidebar-muted: #525252;
+
+    --font-family: "IBM Plex Sans", "IBM Plex", "Noto Sans", Arial, sans-serif;
+
+    --sidebar-width: 68mm;
+    --main-left: 69.2mm;
+}
 
 *,
 *::before,
 *::after {
     box-sizing: border-box;
-}
-
-:root {
-    --color-text: #161616;
-    --color-heading: #161616;
-    --color-muted: #525252;
-    --color-text-secondary: #393939;
-    --color-accent: #0f62fe;
-    --color-accent-strong: #0043ce;
-    --color-accent-light: #d0e2ff;
-    --color-border: #c6c6c6;
-    --color-surface: #f4f4f4;
-    --color-surface-strong: #e0e0e0;
-    --color-white: #ffffff;
-    --color-sidebar: #161616;
-    --color-sidebar-text: #f4f4f4;
-    --color-sidebar-muted: #c6c6c6;
-
-    --font-family: "IBM Plex Sans", "IBM Plex", "Noto Sans", Arial, sans-serif;
-
-    --ink: var(--color-text);
-    --heading: var(--color-heading);
-    --muted: var(--color-muted);
-    --soft: var(--color-surface);
-    --line: var(--color-border);
-    --accent: var(--color-accent);
-    --accent-light: var(--color-accent-light);
-    --side-text: var(--color-sidebar-text);
-    --side-muted: var(--color-sidebar-muted);
-
-    --sidebar-width: 68mm;
-    --accent-strip-width: 1.6mm;
-    --main-left: 69.6mm;
 }
 
 html,
@@ -77,10 +60,10 @@ html {
 }
 
 body {
-    color: var(--ink);
+    color: var(--color-text);
     font-family: var(--font-family);
     font-size: 8.5pt;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 a {
@@ -113,9 +96,7 @@ p {
     widows: 3;
 }
 
-/* ==============================
-   Layout
-   ============================== */
+/* Layout */
 
 .layout::after {
     content: "";
@@ -123,163 +104,149 @@ p {
     clear: both;
 }
 
-/*
- * The sidebar contains only concise contact details.
- * Long sections belong to the main document flow.
- */
-
 .sidebar {
     float: left;
     width: var(--sidebar-width);
-    padding: 11mm 6mm 8mm;
-    color: var(--side-text);
+    padding: 12mm 6mm 8mm;
+    color: var(--color-sidebar-text);
 }
 
 .main {
     min-width: 0;
     margin-left: var(--main-left);
-    padding: 11mm 10mm 5mm 9mm;
+    padding: 12mm 10mm 8mm 9mm;
 }
 
-/* ==============================
-   Sidebar
-   ============================== */
+/* Sidebar */
 
 .avatar {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 26mm;
-    height: 26mm;
-    margin: 0 0 6mm;
+    width: 25mm;
+    height: 25mm;
+    margin-bottom: 7mm;
 
-    border: 0.9mm solid var(--accent-light);
-    border-radius: 50%;
-    background: var(--color-sidebar);
+    border: 0.8mm solid var(--color-accent);
+    background: var(--color-white);
 
-    color: var(--accent-light);
+    color: var(--color-accent);
     font-size: 19pt;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     line-height: 1;
     text-align: center;
     overflow-wrap: anywhere;
 }
 
+.side-block {
+    margin-bottom: 7mm;
+}
+
 .side-title {
-    margin: 0 0 2.4mm;
-    padding-bottom: 1.2mm;
+    margin-bottom: 3mm;
+    padding-bottom: 1.5mm;
 
-    border-bottom: 0.3mm solid rgba(255, 255, 255, 0.18);
+    border-bottom: 0.3mm solid #d5dce5;
 
-    color: var(--accent-light);
-    font-size: 7.4pt;
-    font-weight: 800;
-    letter-spacing: 1.4px;
+    color: var(--color-accent-strong);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     overflow-wrap: anywhere;
 }
 
-.side-block {
-    margin: 0 0 6.5mm;
-}
-
 .contact {
-    margin: 0 0 2.8mm;
+    margin-bottom: 3mm;
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .contact .label {
     display: block;
-    color: var(--side-muted);
-    font-size: 6.3pt;
+
+    color: var(--color-sidebar-muted);
+    font-size: 6.4pt;
     font-weight: 700;
-    letter-spacing: 0.9px;
+    letter-spacing: 0.7px;
     text-transform: uppercase;
 }
 
 .contact .value {
     display: block;
-    margin-top: 0.5mm;
+    margin-top: 0.7mm;
 
-    color: var(--color-white);
-    font-size: 7.6pt;
-    line-height: 1.35;
+    color: var(--color-text);
+    font-size: 7.7pt;
+    line-height: 1.4;
 
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .contact .value a {
-    color: var(--accent-light);
+    color: var(--color-accent-strong);
 }
 
-.contact .value a:hover {
-    text-decoration: underline;
-}
-
-/* ==============================
-   Main: Hero
-   ============================== */
+/* Hero */
 
 .hero {
-    margin: 0 0 5mm;
+    margin-bottom: 7mm;
 
     page-break-inside: avoid;
     break-inside: avoid;
 }
 
 .hero h1 {
-    color: var(--heading);
-    font-size: 26pt;
-    line-height: 1.08;
-    font-weight: 800;
+    color: var(--color-heading);
+    font-size: 27pt;
+    font-weight: 700;
     letter-spacing: -0.8px;
+    line-height: 1.08;
+
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .hero h1 .last {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 
 .headline {
     display: inline-block;
     max-width: 100%;
-    margin-top: 2.4mm;
-    padding: 1.2mm 3mm;
+    margin-top: 2.5mm;
+    padding: 1.3mm 2.5mm;
 
-    border-radius: 3mm;
-    background: var(--heading);
+    background: var(--color-accent-soft);
+    border-left: 0.8mm solid var(--color-accent);
 
-    color: var(--color-white);
+    color: var(--color-accent-strong);
     font-size: 7.6pt;
     font-weight: 700;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
 
     overflow-wrap: anywhere;
 }
 
 .summary {
-    margin: 4mm 0 0;
+    margin-top: 4mm;
     padding: 0.5mm 0 0.5mm 4mm;
 
-    border-left: 0.9mm solid var(--accent-light);
+    border-left: 0.8mm solid var(--color-accent-light);
 
-    color: var(--color-text-secondary);
-    font-size: 8.6pt;
-    line-height: 1.5;
+    color: var(--color-secondary);
+    font-size: 8.5pt;
+    line-height: 1.55;
 }
 
-/* ==============================
-   Sections
-   ============================== */
+/* Sections */
 
 section {
-    margin: 0 0 5.5mm;
+    margin-bottom: 6mm;
 
     page-break-inside: auto;
     break-inside: auto;
@@ -292,14 +259,14 @@ section:last-child {
 .section-title {
     display: flex;
     align-items: center;
-    gap: 2.4mm;
+    gap: 2.5mm;
 
-    margin: 0 0 3.2mm;
+    margin-bottom: 3.5mm;
 
-    color: var(--heading);
+    color: var(--color-heading);
     font-size: 9pt;
-    font-weight: 800;
-    letter-spacing: 1.4px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
     line-height: 1.3;
     text-transform: uppercase;
 
@@ -307,6 +274,7 @@ section:last-child {
     break-inside: avoid;
     page-break-after: avoid;
     break-after: avoid-page;
+
     overflow-wrap: anywhere;
 }
 
@@ -314,11 +282,10 @@ section:last-child {
     content: "";
     flex: 0 0 auto;
 
-    width: 3mm;
-    height: 3mm;
+    width: 2.5mm;
+    height: 2.5mm;
 
-    background: var(--accent-light);
-    border-radius: 0.8mm;
+    background: var(--color-accent);
 }
 
 .section-title::after {
@@ -328,23 +295,21 @@ section:last-child {
     min-width: 5mm;
     height: 0.3mm;
 
-    background: var(--line);
+    background: var(--color-border);
 }
 
-/* ==============================
-   Dates
-   ============================== */
+/* Dates */
 
 .when {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4mm;
+    gap: 0.5mm;
 
-    color: var(--accent);
-    font-size: 6.7pt;
-    font-weight: 800;
-    letter-spacing: 0.5px;
+    color: var(--color-accent-strong);
+    font-size: 6.8pt;
+    font-weight: 700;
+    letter-spacing: 0.3px;
     line-height: 1.4;
     text-transform: uppercase;
 
@@ -355,18 +320,16 @@ section:last-child {
     content: "– ";
 }
 
-/* ==============================
-   Timeline: Experience and Education
-   ============================== */
+/* Experience and education timeline */
 
 .tl-item {
     position: relative;
     min-width: 0;
 
-    margin: 0 0 4mm 1.6mm;
-    padding: 0 0 0 5.5mm;
+    margin: 0 0 4.5mm 1.5mm;
+    padding: 0 0 0 5mm;
 
-    border-left: 0.4mm solid var(--line);
+    border-left: 0.4mm solid var(--color-border);
 
     page-break-inside: auto;
     break-inside: auto;
@@ -379,26 +342,20 @@ section:last-child {
 .tl-item::before {
     content: "";
     position: absolute;
-    left: -1.65mm;
-    top: 0.2mm;
+    top: 0.3mm;
+    left: -1.6mm;
 
-    width: 2.9mm;
-    height: 2.9mm;
+    width: 2.8mm;
+    height: 2.8mm;
 
-    border: 0.6mm solid var(--accent);
-    border-radius: 50%;
+    border: 0.6mm solid var(--color-accent);
     background: var(--color-white);
+    border-radius: 50%;
 }
 
 .tl-item.current::before {
-    background: var(--accent);
+    background: var(--color-accent);
 }
-
-/*
- * Keep dates, titles and organization together.
- * Descriptions remain outside this block and can flow
- * onto following pages.
- */
 
 .tl-heading {
     min-width: 0;
@@ -410,9 +367,9 @@ section:last-child {
 .tl-item h3 {
     margin-top: 0.8mm;
 
-    color: var(--heading);
-    font-size: 9.6pt;
-    font-weight: 800;
+    color: var(--color-heading);
+    font-size: 9.5pt;
+    font-weight: 700;
     line-height: 1.3;
 
     overflow-wrap: anywhere;
@@ -420,11 +377,11 @@ section:last-child {
 }
 
 .org {
-    margin-top: 0.6mm;
+    margin-top: 0.7mm;
 
-    color: var(--accent);
-    font-size: 7.9pt;
-    font-weight: 700;
+    color: var(--color-accent-strong);
+    font-size: 8pt;
+    font-weight: 600;
 
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -432,14 +389,14 @@ section:last-child {
 
 .dot {
     margin: 0 1mm;
-    color: var(--muted);
+    color: var(--color-muted);
 }
 
 .sub {
     margin-top: 0.8mm;
 
-    color: var(--muted);
-    font-size: 7.4pt;
+    color: var(--color-muted);
+    font-size: 7.5pt;
 
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -448,14 +405,12 @@ section:last-child {
 .tl-item p {
     margin-top: 1.5mm;
 
-    color: var(--color-text-secondary);
+    color: var(--color-secondary);
     font-size: 8pt;
-    line-height: 1.48;
+    line-height: 1.5;
 }
 
-/* ==============================
-   Skills
-   ============================== */
+/* Skills */
 
 .skills-list {
     column-count: 2;
@@ -473,7 +428,7 @@ section:last-child {
     margin: 0;
     padding: 1.8mm 0;
 
-    border-bottom: 0.25mm solid var(--line);
+    border-bottom: 0.25mm solid var(--color-border);
 
     page-break-inside: avoid;
     break-inside: avoid;
@@ -484,9 +439,9 @@ section:last-child {
     flex: 1 1 auto;
     min-width: 0;
 
-    color: var(--heading);
+    color: var(--color-heading);
     font-size: 7.8pt;
-    font-weight: 700;
+    font-weight: 600;
 
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -496,7 +451,7 @@ section:last-child {
     flex: 0 1 auto;
     max-width: 45%;
 
-    color: var(--accent);
+    color: var(--color-accent-strong);
     font-size: 6.8pt;
     font-weight: 700;
     text-align: right;
@@ -504,9 +459,7 @@ section:last-child {
     overflow-wrap: anywhere;
 }
 
-/* ==============================
-   Languages
-   ============================== */
+/* Languages */
 
 .languages-list {
     display: grid;
@@ -523,7 +476,7 @@ section:last-child {
     min-width: 0;
     padding: 1.8mm 0;
 
-    border-bottom: 0.25mm dashed var(--line);
+    border-bottom: 0.25mm dashed var(--color-border);
 
     page-break-inside: avoid;
     break-inside: avoid;
@@ -533,9 +486,9 @@ section:last-child {
     flex: 1 1 auto;
     min-width: 0;
 
-    color: var(--heading);
+    color: var(--color-heading);
     font-size: 7.8pt;
-    font-weight: 700;
+    font-weight: 600;
 
     overflow-wrap: anywhere;
 }
@@ -543,7 +496,7 @@ section:last-child {
 .lang span:last-child {
     flex: 0 1 auto;
 
-    color: var(--accent);
+    color: var(--color-accent-strong);
     font-size: 6.8pt;
     font-weight: 700;
     text-align: right;
@@ -551,18 +504,15 @@ section:last-child {
     overflow-wrap: anywhere;
 }
 
-/* ==============================
-   Cards: Projects and Certifications
-   ============================== */
+/* Projects and certifications */
 
 .card {
     min-width: 0;
-    margin: 0 0 3mm;
-    padding: 2.6mm 3.4mm 2.8mm;
+    margin-bottom: 3mm;
+    padding: 2.8mm 3.5mm;
 
-    border-left: 1.1mm solid var(--accent-light);
-    border-radius: 0 1.6mm 1.6mm 0;
-    background: var(--soft);
+    border-left: 0.9mm solid var(--color-accent);
+    background: var(--color-surface);
 
     page-break-inside: auto;
     break-inside: auto;
@@ -572,26 +522,22 @@ section:last-child {
     margin-bottom: 0;
 }
 
-/* Keep only the card heading together, not the entire card. */
 .card-heading {
     page-break-inside: avoid;
     break-inside: avoid;
 }
 
 .card h3 {
-    color: var(--heading);
+    color: var(--color-heading);
     font-size: 9pt;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.3;
 
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
-.card .when {
-    margin-top: 0.8mm;
-}
-
+.card .when,
 .card .sub {
     margin-top: 0.8mm;
 }
@@ -599,9 +545,9 @@ section:last-child {
 .card p {
     margin-top: 1.5mm;
 
-    color: var(--color-text-secondary);
+    color: var(--color-secondary);
     font-size: 7.9pt;
-    line-height: 1.48;
+    line-height: 1.5;
 }
 
 .links {
@@ -610,9 +556,9 @@ section:last-child {
     align-items: flex-start;
     gap: 1mm;
 
-    margin-top: 1.8mm;
+    margin-top: 2mm;
 
-    color: var(--accent);
+    color: var(--color-accent-strong);
     font-size: 7pt;
     font-weight: 600;
     line-height: 1.4;
@@ -622,19 +568,17 @@ section:last-child {
 }
 
 .links a {
-    color: var(--accent);
+    color: var(--color-accent-strong);
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .links .k {
-    color: var(--muted);
+    color: var(--color-muted);
     font-weight: 700;
 }
 
-/* ==============================
-   Print
-   ============================== */
+/* Print */
 
 @media print {
     body {

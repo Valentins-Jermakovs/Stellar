@@ -11,15 +11,10 @@
 
     {% set pi = cv.personal_info or {} %}
 
-    <!-- ==============================
-         Header
-         ============================== -->
-
     {% if pi %}
     <header class="header">
 
         <div class="header-main">
-
             <div class="identity">
 
                 <h1 class="name">
@@ -32,16 +27,13 @@
                 {% endif %}
 
             </div>
-
         </div>
 
         <div class="contacts">
 
             {% if pi.email %}
             <div class="contact">
-                <span class="contact-label">
-                    {{ translations.email }}
-                </span>
+                <span class="contact-label">{{ translations.email }}</span>
                 <span class="contact-value">
                     <a href="mailto:{{ pi.email }}">{{ pi.email }}</a>
                 </span>
@@ -50,9 +42,7 @@
 
             {% if pi.phone %}
             <div class="contact">
-                <span class="contact-label">
-                    {{ translations.phone }}
-                </span>
+                <span class="contact-label">{{ translations.phone }}</span>
                 <span class="contact-value">
                     <a href="tel:{{ pi.phone }}">{{ pi.phone }}</a>
                 </span>
@@ -61,18 +51,14 @@
 
             {% if pi.location %}
             <div class="contact">
-                <span class="contact-label">
-                    {{ translations.location }}
-                </span>
+                <span class="contact-label">{{ translations.location }}</span>
                 <span class="contact-value">{{ pi.location }}</span>
             </div>
             {% endif %}
 
             {% if pi.website and pi.website != '-' %}
             <div class="contact">
-                <span class="contact-label">
-                    {{ translations.website }}
-                </span>
+                <span class="contact-label">{{ translations.website }}</span>
                 <span class="contact-value">
                     <a href="{{ pi.website if pi.website.startswith('http') else 'https://' ~ pi.website }}">
                         {{ pi.website }}
@@ -94,9 +80,7 @@
 
             {% if pi.github and pi.github != '-' %}
             <div class="contact">
-                <span class="contact-label">
-                    {{ translations.github }}
-                </span>
+                <span class="contact-label">{{ translations.github }}</span>
                 <span class="contact-value">
                     <a href="{{ pi.github if pi.github.startswith('http') else 'https://' ~ pi.github }}">
                         {{ pi.github }}
@@ -110,36 +94,19 @@
     </header>
     {% endif %}
 
-
     <main>
-
-        <!-- ==============================
-             Profile
-             ============================== -->
 
         {% if pi and pi.summary %}
         <section>
-
-            <h2 class="section-title">
-                {{ translations.profile }}
-            </h2>
-
+            <h2 class="section-title">{{ translations.profile }}</h2>
             <p class="profile">{{ pi.summary }}</p>
-
         </section>
         {% endif %}
-
-
-        <!-- ==============================
-             Experience
-             ============================== -->
 
         {% if cv.experience %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.experience }}
-            </h2>
+            <h2 class="section-title">{{ translations.experience }}</h2>
 
             <div class="timeline">
 
@@ -149,29 +116,6 @@
                     <div class="timeline-heading">
 
                         <div class="timeline-main">
-
-                            {% if item.start_date or item.end_date or item.is_current %}
-                            <div class="dates date-stack">
-
-                                {% if item.start_date %}
-                                <span class="date-value">
-                                    {{ item.start_date | full_date(language) }}
-                                </span>
-                                {% endif %}
-
-                                {% if item.is_current %}
-                                <span class="date-value date-end">
-                                    {{ translations.present }}
-                                </span>
-                                {% elif item.end_date %}
-                                <span class="date-value date-end">
-                                    {{ item.end_date | full_date(language) }}
-                                </span>
-                                {% endif %}
-
-                            </div>
-                            {% endif %}
-
                             <h3>{{ item.position }}</h3>
 
                             <div class="org">
@@ -180,8 +124,29 @@
                                 <span class="dot">·</span>{{ item.location }}
                                 {% endif %}
                             </div>
+                        </div>
+
+                        {% if item.start_date or item.end_date or item.is_current %}
+                        <div class="dates date-stack">
+
+                            {% if item.start_date %}
+                            <span class="date-value">
+                                {{ item.start_date | full_date(language) }}
+                            </span>
+                            {% endif %}
+
+                            {% if item.is_current %}
+                            <span class="date-value date-end">
+                                {{ translations.present }}
+                            </span>
+                            {% elif item.end_date %}
+                            <span class="date-value date-end">
+                                {{ item.end_date | full_date(language) }}
+                            </span>
+                            {% endif %}
 
                         </div>
+                        {% endif %}
 
                     </div>
 
@@ -197,17 +162,10 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Education
-             ============================== -->
-
         {% if cv.education %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.education }}
-            </h2>
+            <h2 class="section-title">{{ translations.education }}</h2>
 
             {% for item in cv.education %}
             <article class="education-item">
@@ -215,24 +173,6 @@
                 <div class="timeline-heading">
 
                     <div class="timeline-main">
-
-                        {% if item.start_date or item.end_date %}
-                        <div class="dates date-stack">
-
-                            {% if item.start_date %}
-                            <span class="date-value">
-                                {{ item.start_date | full_date(language) }}
-                            </span>
-                            {% endif %}
-
-                            {% if item.end_date %}
-                            <span class="date-value date-end">
-                                {{ item.end_date | full_date(language) }}
-                            </span>
-                            {% endif %}
-
-                        </div>
-                        {% endif %}
 
                         <h3>{{ item.institution }}</h3>
 
@@ -250,6 +190,24 @@
 
                     </div>
 
+                    {% if item.start_date or item.end_date %}
+                    <div class="dates date-stack">
+
+                        {% if item.start_date %}
+                        <span class="date-value">
+                            {{ item.start_date | full_date(language) }}
+                        </span>
+                        {% endif %}
+
+                        {% if item.end_date %}
+                        <span class="date-value date-end">
+                            {{ item.end_date | full_date(language) }}
+                        </span>
+                        {% endif %}
+
+                    </div>
+                    {% endif %}
+
                 </div>
 
                 {% if item.description %}
@@ -262,17 +220,10 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Skills
-             ============================== -->
-
         {% if cv.skills %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.skills }}
-            </h2>
+            <h2 class="section-title">{{ translations.skills }}</h2>
 
             <div class="skills-list">
 
@@ -293,17 +244,10 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Languages
-             ============================== -->
-
         {% if cv.languages %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.languages }}
-            </h2>
+            <h2 class="section-title">{{ translations.languages }}</h2>
 
             <div class="languages">
 
@@ -326,17 +270,10 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Projects
-             ============================== -->
-
         {% if cv.projects %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.projects }}
-            </h2>
+            <h2 class="section-title">{{ translations.projects }}</h2>
 
             {% for item in cv.projects %}
             <article class="project-item">
@@ -347,9 +284,7 @@
                 <div class="project-meta">
 
                     {% if item.start_date %}
-                    <span>
-                        {{ item.start_date | full_date(language) }}
-                    </span>
+                    <span>{{ item.start_date | full_date(language) }}</span>
                     {% endif %}
 
                     {% if item.end_date %}
@@ -372,8 +307,7 @@
                     {% if item.github_url %}
                     <div class="project-link">
                         {{ translations.github }}:
-                        <a
-                            href="{{ item.github_url if item.github_url.startswith('http') else 'https://' ~ item.github_url }}">
+                        <a href="{{ item.github_url if item.github_url.startswith('http') else 'https://' ~ item.github_url }}">
                             {{ item.github_url }}
                         </a>
                     </div>
@@ -397,46 +331,47 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Certifications
-             ============================== -->
-
         {% if cv.certifications %}
         <section>
 
-            <h2 class="section-title">
-                {{ translations.certifications }}
-            </h2>
+            <h2 class="section-title">{{ translations.certifications }}</h2>
 
             {% for item in cv.certifications %}
             <article class="certification-item">
 
-                <h3>{{ item.name }}</h3>
+                <div class="timeline-heading">
 
-                {% if item.organization %}
-                <div class="certification-meta">
-                    {{ item.organization }}
-                </div>
-                {% endif %}
+                    <div class="timeline-main">
 
-                {% if item.issue_date or item.expiration_date %}
-                <div class="dates date-stack">
+                        <h3>{{ item.name }}</h3>
 
-                    {% if item.issue_date %}
-                    <span class="date-value">
-                        {{ item.issue_date | full_date(language) }}
-                    </span>
+                        {% if item.organization %}
+                        <div class="certification-meta">
+                            {{ item.organization }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% if item.issue_date or item.expiration_date %}
+                    <div class="dates date-stack">
+
+                        {% if item.issue_date %}
+                        <span class="date-value">
+                            {{ item.issue_date | full_date(language) }}
+                        </span>
+                        {% endif %}
+
+                        {% if item.expiration_date %}
+                        <span class="date-value date-end">
+                            {{ item.expiration_date | full_date(language) }}
+                        </span>
+                        {% endif %}
+
+                    </div>
                     {% endif %}
 
-                    {% if item.expiration_date %}
-                    <span class="date-value date-end">
-                        {{ item.expiration_date | full_date(language) }}
-                    </span>
-                    {% endif %}
-
                 </div>
-                {% endif %}
 
                 {% if item.credential_id %}
                 <div class="credential">
@@ -463,5 +398,4 @@
     </main>
 
 </body>
-
 </html>

@@ -1,17 +1,9 @@
 @import url("../../fonts/fonts.css");
 
-/* ==============================
-   Page
-   ============================== */
-
 @page {
     size: A4;
     margin: 14mm 16mm;
 }
-
-/* ==============================
-   Global styles
-   ============================== */
 
 *,
 *::before,
@@ -22,28 +14,21 @@
 :root {
     --color-text: #161616;
     --color-heading: #161616;
-    --color-muted: #525252;
-    --color-text-secondary: #393939;
+    --color-secondary: #393939;
+    --color-muted: #6f6f6f;
+
     --color-accent: #0f62fe;
-    --color-accent-strong: #0043ce;
+    --color-accent-dark: #0043ce;
     --color-accent-light: #d0e2ff;
+
     --color-border: #c6c6c6;
+    --color-border-light: #e0e0e0;
+
     --color-surface: #f4f4f4;
-    --color-surface-strong: #e0e0e0;
+    --color-surface-light: #f8f8f8;
     --color-white: #ffffff;
-    --color-sidebar: #161616;
-    --color-sidebar-text: #f4f4f4;
-    --color-sidebar-muted: #c6c6c6;
 
     --font-family: "IBM Plex Sans", "IBM Plex", "Noto Sans", Arial, sans-serif;
-
-    --accent: var(--color-accent);
-    --accent-dark: var(--color-accent-strong);
-    --accent-light: var(--color-accent-light);
-    --text: var(--color-text);
-    --muted: var(--color-muted);
-    --line: var(--color-border);
-    --light: var(--color-surface);
 }
 
 html {
@@ -53,21 +38,21 @@ html {
 
 html,
 body {
+    width: 100%;
     margin: 0;
     padding: 0;
-    width: 100%;
 }
 
 body {
     background: var(--color-white);
-    color: var(--text);
+    color: var(--color-text);
     font-family: var(--font-family);
     font-size: 9pt;
-    line-height: 1.45;
+    line-height: 1.5;
 }
 
 a {
-    color: var(--accent);
+    color: var(--color-accent);
     text-decoration: none;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -98,7 +83,7 @@ h3 {
 
 p {
     margin-top: 4px;
-    color: var(--color-text-secondary);
+    color: var(--color-secondary);
     white-space: pre-line;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -106,14 +91,12 @@ p {
     widows: 3;
 }
 
-/* ==============================
-   Header
-   ============================== */
+/* Header */
 
 .header {
-    padding: 0 0 5mm;
-    border-top: 3px solid var(--accent-dark);
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 5mm;
+    border-top: 2mm solid var(--color-accent-dark);
+    border-bottom: 1px solid var(--color-border);
 
     page-break-inside: avoid;
     break-inside: avoid;
@@ -129,7 +112,8 @@ p {
 
 .name {
     color: var(--color-heading);
-    font-size: 28pt;
+    font-size: 29pt;
+    font-weight: 400;
     line-height: 1.08;
     letter-spacing: -0.8px;
     overflow-wrap: anywhere;
@@ -141,31 +125,30 @@ p {
 }
 
 .name strong {
-    margin-left: 0.15em;
+    margin-left: 0.12em;
     font-weight: 700;
 }
 
 .headline {
     margin-top: 5px;
-    color: var(--accent-dark);
+    color: var(--color-accent-dark);
     font-size: 11pt;
     font-weight: 600;
+    line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
-/* ==============================
-   Contacts
-   ============================== */
+/* Contacts */
 
 .contacts {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 9px 16px;
 
     margin-top: 5mm;
     padding-top: 3mm;
 
-    border-top: 1px solid var(--color-surface-strong);
+    border-top: 1px solid var(--color-border-light);
 }
 
 .contact {
@@ -175,19 +158,22 @@ p {
     gap: 2px;
 
     min-width: 0;
-    max-width: 100%;
+    max-width: calc(33.333% - 4mm);
 }
 
 .contact-label {
-    color: var(--muted);
+    color: var(--color-muted);
     font-size: 7pt;
     font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
 }
 
 .contact-value {
     color: var(--color-heading);
     font-size: 8.3pt;
     font-weight: 500;
+    line-height: 1.35;
     overflow-wrap: anywhere;
     word-break: break-word;
 }
@@ -197,12 +183,10 @@ p {
 }
 
 .contact-value a:hover {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 
-/* ==============================
-   Sections
-   ============================== */
+/* Sections */
 
 section {
     margin-top: 5mm;
@@ -219,12 +203,12 @@ section {
     margin: 0 0 3mm;
     padding-bottom: 2mm;
 
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border);
 
     color: var(--color-heading);
-    font-size: 10pt;
+    font-size: 9.5pt;
     font-weight: 700;
-    letter-spacing: 1.3px;
+    letter-spacing: 1.2px;
     line-height: 1.3;
     text-transform: uppercase;
 
@@ -232,6 +216,7 @@ section {
     break-inside: avoid;
     page-break-after: avoid;
     break-after: avoid-page;
+
     overflow-wrap: anywhere;
 }
 
@@ -239,11 +224,10 @@ section {
     content: "";
     flex: 0 0 auto;
 
-    width: 3mm;
-    height: 3mm;
+    width: 2.5mm;
+    height: 2.5mm;
 
-    border-radius: 0.8mm;
-    background: var(--accent-light);
+    background: var(--color-accent);
 }
 
 .section-title::after {
@@ -253,33 +237,48 @@ section {
     min-width: 5mm;
     height: 0.3mm;
 
-    background: var(--line);
+    background: var(--color-border-light);
 }
 
-/* ==============================
-   Profile
-   ============================== */
+/* Profile */
 
 .profile {
     margin-top: 0;
-    color: var(--color-text-secondary);
+    padding-left: 4mm;
+
+    border-left: 1.2mm solid var(--color-accent-light);
+
+    color: var(--color-secondary);
     font-size: 9.2pt;
     line-height: 1.55;
 }
 
-/* ==============================
-   Dates
-   ============================== */
+/* Entry headings and dates */
+
+.timeline-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.timeline-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
 
 .dates {
-    flex: 0 1 38mm;
+    flex: 0 0 34mm;
     min-width: 0;
-
     padding-top: 1px;
-    color: var(--muted);
-    font-size: 7.8pt;
+
+    color: var(--color-muted);
+    font-size: 7.6pt;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.45;
     text-align: right;
 
     overflow-wrap: anywhere;
@@ -302,29 +301,34 @@ section {
     content: "– ";
 }
 
-/* ==============================
-   Experience timeline
-   ============================== */
+/* Experience */
 
-.timeline-item {
+.timeline-item,
+.education-item,
+.certification-item {
     position: relative;
+
     margin: 0 0 4mm 1.5mm;
     padding: 0 0 4mm 5mm;
 
-    border-left: 1px solid var(--line);
-    border-bottom: 1px solid var(--color-surface-strong);
+    border-left: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border-light);
 
     page-break-inside: auto;
     break-inside: auto;
 }
 
-.timeline-item:last-child {
+.timeline-item:last-child,
+.education-item:last-child,
+.certification-item:last-child {
     margin-bottom: 0;
     padding-bottom: 0;
     border-bottom: 0;
 }
 
-.timeline-item::before {
+.timeline-item::before,
+.education-item::before,
+.certification-item::before {
     content: "";
     position: absolute;
 
@@ -334,121 +338,66 @@ section {
     width: 2.6mm;
     height: 2.6mm;
 
-    border: 0.6mm solid var(--accent);
+    border: 0.6mm solid var(--color-accent);
     border-radius: 50%;
     background: var(--color-white);
 }
 
 .timeline-item.current::before {
-    background: var(--accent);
-}
-
-/* Keep dates and entry heading together. */
-
-.timeline-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-
-    page-break-inside: avoid;
-    break-inside: avoid;
-}
-
-.timeline-main {
-    flex: 1 1 auto;
-    min-width: 0;
+    background: var(--color-accent);
 }
 
 .org {
     margin-top: 2px;
-    color: var(--accent);
+
+    color: var(--color-accent);
     font-size: 8.5pt;
     font-weight: 600;
+
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .dot {
     margin: 0 1mm;
-    color: var(--muted);
+    color: var(--color-muted);
 }
 
-.sub {
-    margin-top: 2px;
-    color: var(--muted);
-    font-size: 8pt;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-.timeline-item p {
+.timeline-item p,
+.education-item p {
     margin-top: 1.5mm;
     font-size: 8.5pt;
     line-height: 1.5;
 }
 
-/* ==============================
-   Education
-   ============================== */
-
-.education-item {
-    position: relative;
-    margin: 0 0 4mm 1.5mm;
-    padding: 0 0 4mm 5mm;
-
-    border-left: 1px solid var(--line);
-    border-bottom: 1px solid var(--color-surface-strong);
-
-    page-break-inside: auto;
-    break-inside: auto;
-}
-
-.education-item:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
-}
-
-.education-item::before {
-    content: "";
-    position: absolute;
-
-    top: 1.5mm;
-    left: -1.55mm;
-
-    width: 2.6mm;
-    height: 2.6mm;
-
-    border: 0.6mm solid var(--accent);
-    border-radius: 50%;
-    background: var(--color-white);
-}
+/* Education */
 
 .degree {
     margin-top: 2px;
-    color: var(--accent);
+
+    color: var(--color-accent);
     font-size: 8.5pt;
     font-weight: 600;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .field {
     margin-top: 2px;
-    color: var(--color-text-secondary);
+    color: var(--color-secondary);
+    font-size: 8.3pt;
     overflow-wrap: anywhere;
 }
 
 .location {
     margin-top: 2px;
-    color: var(--muted);
+    color: var(--color-muted);
     font-size: 8pt;
     overflow-wrap: anywhere;
 }
 
-/* ==============================
-   Skills
-   ============================== */
+/* Skills */
 
 .skills-list {
     column-count: 2;
@@ -466,7 +415,7 @@ section {
     margin: 0;
     padding: 5px 0;
 
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border-light);
 
     page-break-inside: avoid;
     break-inside: avoid;
@@ -489,17 +438,16 @@ section {
     flex: 0 1 auto;
     max-width: 45%;
 
-    color: var(--accent);
+    color: var(--color-accent-dark);
     font-size: 7.5pt;
     font-weight: 600;
     text-align: right;
 
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
-/* ==============================
-   Languages
-   ============================== */
+/* Languages */
 
 .languages {
     display: flex;
@@ -517,7 +465,7 @@ section {
     min-width: 0;
     padding: 6px 0;
 
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border-light);
 
     page-break-inside: avoid;
     break-inside: avoid;
@@ -530,30 +478,31 @@ section {
     color: var(--color-heading);
     font-size: 8.5pt;
     font-weight: 600;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .language-level {
     flex: 0 1 auto;
 
-    color: var(--accent);
+    color: var(--color-accent-dark);
     font-size: 8pt;
     font-weight: 600;
     text-align: right;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
-/* ==============================
-   Projects
-   ============================== */
+/* Projects */
 
 .project-item {
-    margin: 0 0 4mm;
-    padding: 2.5mm 3mm;
+    margin: 0 0 3.5mm;
+    padding: 3mm 4mm;
 
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--accent);
-    background: var(--color-white);
+    border-left: 1.2mm solid var(--color-accent);
+    background: var(--color-surface-light);
 
     page-break-inside: auto;
     break-inside: auto;
@@ -568,12 +517,14 @@ section {
     font-size: 9.5pt;
     font-weight: 700;
     line-height: 1.3;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .project-meta {
-    margin-top: 2px;
-    color: var(--muted);
+    margin-top: 3px;
+    color: var(--color-muted);
     font-size: 7.8pt;
 }
 
@@ -587,57 +538,24 @@ section {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
-    margin-top: 4px;
+    gap: 3px;
+
+    margin-top: 5px;
 }
 
 .project-link {
     max-width: 100%;
     font-size: 7.8pt;
+
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .project-link a {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 
-/* ==============================
-   Certifications
-   ============================== */
-
-.certification-item {
-    position: relative;
-    margin: 0 0 4mm 1.5mm;
-    padding: 0 0 4mm 5mm;
-
-    border-left: 1px solid var(--line);
-    border-bottom: 1px solid var(--color-surface-strong);
-
-    page-break-inside: auto;
-    break-inside: auto;
-}
-
-.certification-item:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
-}
-
-.certification-item::before {
-    content: "";
-    position: absolute;
-
-    top: 1.5mm;
-    left: -1.55mm;
-
-    width: 2.6mm;
-    height: 2.6mm;
-
-    border: 0.6mm solid var(--accent);
-    border-radius: 50%;
-    background: var(--color-white);
-}
+/* Certifications */
 
 .certification-item h3 {
     font-size: 9.5pt;
@@ -645,16 +563,20 @@ section {
 
 .certification-meta {
     margin-top: 2px;
-    color: var(--accent);
+
+    color: var(--color-accent);
     font-size: 8.2pt;
     font-weight: 600;
+
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .credential {
     margin-top: 3px;
-    color: var(--muted);
+    color: var(--color-muted);
     font-size: 7.8pt;
+
     overflow-wrap: anywhere;
     word-break: break-word;
 }
@@ -662,17 +584,16 @@ section {
 .certification-link {
     margin-top: 3px;
     font-size: 7.8pt;
+
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
 .certification-link a {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 
-/* ==============================
-   Print
-   ============================== */
+/* Print */
 
 @media print {
     a {

@@ -13,10 +13,6 @@
 
 <div class="layout">
 
-    <!-- ==============================
-         Sidebar: Contact Information
-         ============================== -->
-
     <aside class="sidebar">
 
         {% if pi %}
@@ -28,7 +24,7 @@
         <div class="side-block">
 
             <h2 class="side-title">
-                {{ translations.contacts or 'Contacts' }}
+                {{ translations.contact }}
             </h2>
 
             {% if pi.email %}
@@ -96,15 +92,7 @@
     </aside>
 
 
-    <!-- ==============================
-         Main Content
-         ============================== -->
-
     <main class="main">
-
-        <!-- ==============================
-             Hero and Profile
-             ============================== -->
 
         {% if pi %}
         <header class="hero">
@@ -125,10 +113,6 @@
         </header>
         {% endif %}
 
-
-        <!-- ==============================
-             Experience
-             ============================== -->
 
         {% if cv.experience %}
         <section>
@@ -160,6 +144,7 @@
 
                     <div class="org">
                         {{ item.company }}
+
                         {% if item.location %}
                         <span class="dot">•</span>{{ item.location }}
                         {% endif %}
@@ -177,10 +162,6 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Education
-             ============================== -->
 
         {% if cv.education %}
         <section>
@@ -235,10 +216,6 @@
         {% endif %}
 
 
-        <!-- ==============================
-             Skills
-             ============================== -->
-
         {% if cv.skills %}
         <section>
 
@@ -268,10 +245,6 @@
         {% endif %}
 
 
-        <!-- ==============================
-             Languages
-             ============================== -->
-
         {% if cv.languages %}
         <section>
 
@@ -283,10 +256,8 @@
 
                 {% for item_language in cv.languages %}
                 <div class="lang">
-
                     <span>{{ item_language.name }}</span>
                     <span>{{ item_language.proficiency }}</span>
-
                 </div>
                 {% endfor %}
 
@@ -295,10 +266,6 @@
         </section>
         {% endif %}
 
-
-        <!-- ==============================
-             Projects
-             ============================== -->
 
         {% if cv.projects %}
         <section>
@@ -365,10 +332,6 @@
         {% endif %}
 
 
-        <!-- ==============================
-             Certifications
-             ============================== -->
-
         {% if cv.certifications %}
         <section>
 
@@ -391,11 +354,11 @@
                     <div class="when">
 
                         {% if item.issue_date %}
-                        <span>{{ item.issue_date | full_date(language) }}</span>
+                        <span>{{ translations.issued }}: {{ item.issue_date | full_date(language) }}</span>
                         {% endif %}
 
                         {% if item.expiration_date %}
-                        <span class="end">{{ item.expiration_date | full_date(language) }}</span>
+                        <span>{{ translations.expires }}: {{ item.expiration_date | full_date(language) }}</span>
                         {% endif %}
 
                     </div>
@@ -405,8 +368,7 @@
 
                 {% if item.credential_id %}
                 <div class="sub">
-                    {{ translations.credential_id }}:
-                    {{ item.credential_id }}
+                    {{ translations.credential_id }}: {{ item.credential_id }}
                 </div>
                 {% endif %}
 
