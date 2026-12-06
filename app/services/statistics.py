@@ -1,101 +1,41 @@
-# ==============================
-# Library imports
-# ==============================
-
-import json
+"""Service for retrieving and caching CV statistics."""
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
-# ==============================
-# Application imports
-# ==============================
-
-from app.repositories import (
-    CacheRepository,
-    StatisticsRepository,
-)
+from app.repositories import CacheRepository, StatisticsRepository
 from app.schemas import CVStatistics
 
 
-# ==============================
-# Statistics service
-# ==============================
-
 class StatisticsService:
-    """
-    This class handles CV statistics operations.
+    """Handle CV statistics and Redis caching."""
 
-    It retrieves aggregated user statistics and uses Redis
-    to cache the results for a short period of time.
-    """
-
-    # Cache expiration time in seconds
     CACHE_EXPIRE = 60
 
-    def __init__(
-        self,
-        session: AsyncSession,
-        redis: Redis,
-    ):
-        """Initialize the service dependencies."""
+    def __init__(self, session: AsyncSession, redis: Redis):
+        self.repository = StatisticsRepository(session)
+        self.cache = CacheRepository(redis)
 
-        # Repository for statistics operations
-        self.repository = StatisticsRepository(
-            session
-        )
-
-        # Repository for Redis cache operations
-        self.cache = CacheRepository(
-            redis
-        )
-
-    def _get_cache_key(
-        self,
-        user_id: int,
-    ) -> str:
+    def _get_cache_key(self, user_id: int) -> str:
         """Build the cache key for user statistics."""
+
         return f"statistics:user:{user_id}"
 
-    async def get_user_statistics(
-        self,
-        user_id: int,
-    ) -> CVStatistics:
-        """
-        Return aggregated statistics for the current user.
+    async def get_user_statistics(self, user_id: int) -> CVStatistics:
+        """Retrieve user statistics from cache or database."""
 
-        Cached statistics are returned when available.
-        Otherwise, the statistics are loaded from the database,
-        cached in Redis, and returned to the caller.
-        """
-        cache_key = self._get_cache_key(
-            user_id
-        )
-
-        cached = await self.cache.get(
-            cache_key
-        )
+        cache_key = self._get_cache_key(user_id)
+        cached = await self.cache.get(cache_key)
 
         if cached is not None:
-            return CVStatistics(
-                **json.loads(cached)
-            )
+            return CVStatistics.model_validate_json(cached)
 
-        statistics = await self.repository.get_user_statistics(
-            user_id
-        )
+        statistics = await self.repository.get_user_statistics(user_id)
+        result = CVStatistics.model_validate(statistics)
 
-        result = CVStatistics(
-            **statistics
-        )
-
-        # Cache the serialized statistics for future requests
         await self.cache.set(
             cache_key,
-            json.dumps(
-                result.model_dump()
-            ),
+            result.model_dump_json(),
             expire=self.CACHE_EXPIRE,
         )
 

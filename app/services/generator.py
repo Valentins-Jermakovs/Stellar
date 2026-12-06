@@ -1,28 +1,11 @@
-# ==============================
-# Library imports
-# ==============================
+"""Service for rendering CV templates and generating PDF documents."""
 
 from pathlib import Path
 
-from jinja2 import (
-    Environment,
-    FileSystemLoader,
-    TemplateNotFound,
-)
-
+from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 from weasyprint import HTML
 
-
-# ==============================
-# Application imports
-# ==============================
-
-from app.schemas import (
-    CVDocument,
-    CVLocale,
-    CVTemplate,
-)
-
+from app.schemas import CVDocument, CVLocale, CVTemplate
 from app.utils import (
     TRANSLATIONS,
     format_full_date,
@@ -31,119 +14,60 @@ from app.utils import (
 )
 
 
-# ==============================
-# CV generator service
-# ==============================
-
 class CVGeneratorService:
-    """
-    This service generates PDF documents from CV templates.
+    """Generate PDF documents from CV templates using Jinja2 and WeasyPrint."""
 
-    It uses Jinja2 to render HTML templates and WeasyPrint
-    to convert the rendered HTML into a PDF document.
-    """
+    def __init__(self, templates_path: Path):
+        """Initialize the template environment and register date filters."""
 
-    def __init__(
-        self,
-        templates_path: Path,
-    ):
-        """
-        Initialize the CV generator service.
-
-        The Jinja2 environment is configured with the directory
-        containing the CV templates and custom date formatting filters.
-        """
-
-        # Path to the directory containing CV templates.
         self.templates_path = templates_path
-
-        # Configure the Jinja2 template environment.
         self.environment = Environment(
-            loader=FileSystemLoader(
-                templates_path
-            ),
+            loader=FileSystemLoader(templates_path),
             autoescape=True,
         )
 
-        # Register the month and year formatting filter.
-        self.environment.filters[
-            "full_date"
-        ] = format_full_date
+        self.environment.filters.update({
+            "full_date": format_full_date,
+            "month_year": format_month_year,
+            "year": format_year,
+        })
 
-        self.environment.filters[
-            "month_year"
-        ] = format_month_year
+    def _get_template_path(self, template: CVTemplate) -> str:
+        """Build the path to the selected CV template."""
 
-        # Register the year formatting filter.
-        self.environment.filters[
-            "year"
-        ] = format_year
+        return f"{template.value}/template.html"
 
-    # Build the path to the selected CV template.
-    def _get_template_path(
-        self,
-        template: CVTemplate,
-    ) -> str:
-        """
-        Build the template path for the selected CV template.
-        """
-
-        return (
-            f"{template.value}/template.html"
-        )
-
-    # Generate a PDF document from a CV.
     def generate(
         self,
         document: CVDocument,
         template: CVTemplate,
         language: CVLocale,
     ) -> bytes:
-        """
-        Generate a PDF using the selected template and language.
+        """Render a CV template and convert it into a PDF document."""
 
-        The CV document is rendered using the corresponding Jinja2
-        template and translated according to the selected locale.
-        The resulting HTML is then converted into a PDF document.
-        """
-
-        # Build the path to the selected template.
-        template_path = self._get_template_path(
-            template
-        )
-
-        # Load the selected Jinja2 template.
         try:
-            template_file = self.environment.get_template(
-                template_path
+            jinja_template = self.environment.get_template(
+                self._get_template_path(template)
             )
         except TemplateNotFound as exc:
             raise ValueError(
                 f"Template not found: {template.value}"
             ) from exc
 
-        # Retrieve translations for the selected language.
-        translations = TRANSLATIONS.get(
-            language.value
-        )
+        translations = TRANSLATIONS.get(language.value)
 
         if translations is None:
             raise ValueError(
                 f"Translations not found: {language.value}"
             )
 
-        # Render the HTML template with the CV data.
-        html = template_file.render(
+        html = jinja_template.render(
             cv=document,
             language=language.value,
             translations=translations,
         )
 
-        # Convert the rendered HTML into a PDF document.
         return HTML(
             string=html,
-            base_url=str(
-                self.templates_path
-                / template.value
-            ),
+            base_url=str(self.templates_path / template.value),
         ).write_pdf()

@@ -1,314 +1,139 @@
-# ==============================
-# Library imports
-# ==============================
+"""Services for managing the global language catalog and CV language associations."""
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
+from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from redis.asyncio import (
-    Redis,
-)
-
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-)
-
-
-# ==============================
-# Application imports
-# ==============================
-
-from app.models import (
-    CVLanguage,
-    Language,
-)
-
+from app.models import CVLanguage, Language
 from app.repositories import (
     CacheRepository,
     CVLanguageRepository,
     LanguageRepository,
 )
-
 from app.schemas import (
     CVLanguageCreate,
     CVLanguageUpdate,
     LanguageCreate,
 )
-
 from app.utils import DataNormalizer
-
-
-# ==============================
-# Service dependencies
-# ==============================
 
 from .ownership import CVOwnershipService
 
 
-# ==============================
-# Language service
-# ==============================
-
 class LanguageService:
-    """
-    This service handles the global language catalog.
+    """Manage the global language catalog."""
 
-    It provides operations for creating, retrieving, and searching
-    languages that can be associated with CVs.
-    """
-
-    def __init__(
-        self,
-        session: AsyncSession,
-    ):
-        """
-        Initialize the language service.
-
-        The service uses a language repository to perform
-        database operations.
-        """
-
-        # Database session used by the service.
+    def __init__(self, session: AsyncSession):
         self.session = session
+        self.repository = LanguageRepository(session)
 
-        # Repository used to manage global languages.
-        self.repository = LanguageRepository(
-            session
-        )
+    async def create(self, data: LanguageCreate) -> Language:
+        """Create a language or return an existing one."""
 
-    # Create a new global language.
-    async def create(
-        self,
-        data: LanguageCreate,
-    ) -> Language:
-        """
-        Create a language or return an existing one.
-
-        Language names are normalized before checking for an
-        existing language.
-        """
-
-        # Normalize the input data.
-        values = DataNormalizer.normalize_model(
-            data
-        )
-
-        # Check whether the language already exists.
-        existing = await self.repository.get_by_name(
-            values["name"]
-        )
+        values = DataNormalizer.normalize_model(data)
+        existing = await self.repository.get_by_name(values["name"])
 
         if existing is not None:
             return existing
 
-        # Create the language model.
-        language = Language(
-            name=values["name"]
-        )
+        language = Language(name=values["name"])
 
-        await self.repository.create(
-            language
-        )
-
-        # Commit and refresh the created entity.
+        await self.repository.create(language)
         await self.session.commit()
-
-        await self.session.refresh(
-            language
-        )
+        await self.session.refresh(language)
 
         return language
 
-    # Retrieve a global language by ID.
-    async def get_by_id(
-        self,
-        language_id: int,
-    ) -> Language:
-        """
-        Return a global language by ID.
+    async def get_by_id(self, language_id: int) -> Language:
+        """Retrieve a language by ID."""
 
-        An HTTP 404 error is raised when the language does not exist.
-        """
-
-        # Retrieve the language from the database.
-        language = await self.repository.get_by_id(
-            language_id
-        )
+        language = await self.repository.get_by_id(language_id)
 
         if language is None:
             raise HTTPException(
-                status_code=404,
+                status_code=status.HTTP_404_NOT_FOUND,
                 detail="Language not found",
             )
 
         return language
 
-    # Search the global language catalog.
-    async def search(
-        self,
-        query: str | None = None,
-    ) -> list[Language]:
-        """
-        Return up to ten global languages matching the query.
-        """
+    async def search(self, query: str | None = None) -> list[Language]:
+        """Search the global language catalog."""
 
-        # Normalize the search query.
         if query is not None:
-            query = DataNormalizer.normalize_string(
-                query
-            )
+            query = DataNormalizer.normalize_string(query) or None
 
-            if not query:
-                query = None
+        return await self.repository.search(query=query, limit=10)
 
-        return await self.repository.search(
-            query=query,
-            limit=10,
-        )
-
-
-# ==============================
-# CV language service
-# ==============================
 
 class CVLanguageService:
-    """
-    This service handles languages associated with a CV.
+    """Manage language associations with CVs."""
 
-    It provides operations for adding, updating, and removing
-    languages while verifying CV ownership and maintaining
-    the CV detail cache.
-    """
-
-    def __init__(
-        self,
-        session: AsyncSession,
-        redis: Redis,
-    ):
-        """
-        Initialize the CV language service.
-
-        The service uses repositories for database operations,
-        an ownership service for authorization, and a cache
-        repository for invalidating cached CV details.
-        """
-
-        # Database session used by the service.
+    def __init__(self, session: AsyncSession, redis: Redis):
         self.session = session
+        self.repository = CVLanguageRepository(session)
+        self.language_repository = LanguageRepository(session)
+        self.ownership = CVOwnershipService(session)
+        self.cache = CacheRepository(redis)
 
-        # Repository used to manage CV language associations.
-        self.repository = CVLanguageRepository(
-            session
-        )
+    async def _invalidate_cv_cache(self, cv_id: int) -> None:
+        """Invalidate cached CV details."""
 
-        # Repository used to retrieve global languages.
-        self.language_repository = LanguageRepository(
-            session
-        )
+        await self.cache.delete(f"cv:{cv_id}:detail")
 
-        # Service used to verify CV ownership.
-        self.ownership = CVOwnershipService(
-            session
-        )
-
-        # Repository used to manage cached CV data.
-        self.cache = CacheRepository(
-            redis
-        )
-
-    # Build the cache key for a CV detail.
-    def _detail_cache_key(
+    async def _get_cv_language(
         self,
         cv_id: int,
-    ) -> str:
-        """
-        Build the cache key for a CV detail.
-        """
+        language_id: int,
+    ) -> CVLanguage:
+        """Retrieve a CV language association or raise a 404 error."""
 
-        return f"cv:{cv_id}:detail"
+        cv_language = await self.repository.get(cv_id, language_id)
 
-    # Invalidate cached CV details.
-    async def _invalidate_cv_cache(
-        self,
-        cv_id: int,
-    ) -> None:
-        """
-        Remove the cached CV detail.
-        """
-
-        await self.cache.delete(
-            self._detail_cache_key(
-                cv_id
+        if cv_language is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="CV language not found",
             )
-        )
 
-    # Add a language to a CV.
+        return cv_language
+
     async def add(
         self,
         cv_id: int,
         user_id: int,
         data: CVLanguageCreate,
     ) -> CVLanguage:
-        """
-        Add a global language to a CV.
+        """Add a language to a CV."""
 
-        The CV ownership and language existence are verified
-        before creating the association.
-        """
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        # Verify that the user owns the CV.
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
-
-        # Verify that the global language exists.
-        language = await self.language_repository.get_by_id(
-            data.language_id
-        )
+        language = await self.language_repository.get_by_id(data.language_id)
 
         if language is None:
             raise HTTPException(
-                status_code=404,
+                status_code=status.HTTP_404_NOT_FOUND,
                 detail="Language not found",
             )
 
-        # Check whether the language is already associated with the CV.
-        existing = await self.repository.get(
-            cv_id,
-            data.language_id,
-        )
+        existing = await self.repository.get(cv_id, data.language_id)
 
         if existing is not None:
             raise HTTPException(
-                status_code=409,
+                status_code=status.HTTP_409_CONFLICT,
                 detail="Language already added to CV",
             )
 
-        # Normalize the association data.
-        values = DataNormalizer.normalize_model(
-            data
-        )
+        values = DataNormalizer.normalize_model(data)
+        cv_language = CVLanguage(cv_id=cv_id, **values)
 
-        # Create the CV language association.
-        cv_language = CVLanguage(
-            cv_id=cv_id,
-            **values,
-        )
-
-        await self.repository.create(
-            cv_language
-        )
-
+        await self.repository.create(cv_language)
         await self.session.commit()
 
-        # Invalidate the cached CV detail.
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
 
         return cv_language
 
-    # Update a CV language association.
     async def update(
         self,
         cv_id: int,
@@ -316,101 +141,41 @@ class CVLanguageService:
         language_id: int,
         data: CVLanguageUpdate,
     ) -> CVLanguage:
-        """
-        Update a language association in a CV.
+        """Update a language association in a CV."""
 
-        The CV ownership is verified before applying changes.
-        """
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        # Verify that the user owns the CV.
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
+        cv_language = await self._get_cv_language(cv_id, language_id)
 
-        # Retrieve the CV language association.
-        cv_language = await self.repository.get(
-            cv_id,
-            language_id,
-        )
-
-        if cv_language is None:
-            raise HTTPException(
-                status_code=404,
-                detail="CV language not found",
-            )
-
-        # Normalize only fields provided by the client.
         values = DataNormalizer.normalize_model(
             data,
             exclude_unset=True,
         )
 
-        # Apply the updated values.
         for field, value in values.items():
-            setattr(
-                cv_language,
-                field,
-                value,
-            )
+            setattr(cv_language, field, value)
 
-        await self.repository.update(
-            cv_language
-        )
-
-        # Commit and refresh the updated entity.
+        await self.repository.update(cv_language)
         await self.session.commit()
+        await self.session.refresh(cv_language)
 
-        await self.session.refresh(
-            cv_language
-        )
-
-        # Invalidate the cached CV detail.
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
 
         return cv_language
 
-    # Delete a CV language association.
     async def delete(
         self,
         cv_id: int,
         user_id: int,
         language_id: int,
     ) -> None:
-        """
-        Remove a language association from a CV.
+        """Remove a language association from a CV."""
 
-        The CV ownership is verified before deleting the association,
-        and the related CV cache is invalidated afterwards.
-        """
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        # Verify that the user owns the CV.
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
+        cv_language = await self._get_cv_language(cv_id, language_id)
 
-        # Retrieve the CV language association.
-        cv_language = await self.repository.get(
-            cv_id,
-            language_id,
-        )
-
-        if cv_language is None:
-            raise HTTPException(
-                status_code=404,
-                detail="CV language not found",
-            )
-
-        await self.repository.delete(
-            cv_language
-        )
-
+        await self.repository.delete(cv_language)
         await self.session.commit()
 
-        # Invalidate the cached CV detail.
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)

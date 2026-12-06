@@ -1,168 +1,107 @@
-# ==============================
-# Library imports
-# ==============================
+"""Service for managing CV certifications."""
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
-# ==============================
-# Application imports
-# ==============================
-
 from app.models import CVCertification
-
 from app.repositories import (
     CacheRepository,
     CVCertificationRepository,
 )
-
 from app.schemas import (
     CVCertificationCreate,
     CVCertificationUpdate,
 )
-
 from app.utils import DataNormalizer
-
-
-# ==============================
-# Service imports
-# ==============================
 
 from .ownership import CVOwnershipService
 
 
-# ==============================
-# CV certification service
-# ==============================
-
 class CVCertificationService:
-    """
-    Handle certifications associated with a CV.
-    """
+    """Manage certifications associated with CVs."""
 
-    # Initialize service dependencies.
-    def __init__(
-        self,
-        session: AsyncSession,
-        redis: Redis,
-    ):
-        """
-        Initialize the service dependencies.
-        """
-
+    def __init__(self, session: AsyncSession, redis: Redis):
         self.session = session
+        self.repository = CVCertificationRepository(session)
+        self.ownership = CVOwnershipService(session)
+        self.cache = CacheRepository(redis)
 
-        self.repository = CVCertificationRepository(
-            session
-        )
+    async def _invalidate_cv_cache(self, cv_id: int) -> None:
+        """Invalidate the cached CV details."""
 
-        self.ownership = CVOwnershipService(
-            session
-        )
+        await self.cache.delete(f"cv:{cv_id}:detail")
 
-        self.cache = CacheRepository(
-            redis
-        )
-
-    # Build the cache key for a CV detail.
-    def _detail_cache_key(
+    async def _get_certification(
         self,
-        cv_id: int,
-    ) -> str:
-        """
-        Build the cache key for a CV detail.
-        """
+        certification_id: int,
+    ) -> CVCertification:
+        """Retrieve a certification or raise a 404 error."""
 
-        return f"cv:{cv_id}:detail"
+        certification = await self.repository.get_by_id(certification_id)
 
-    # Remove the cached CV detail.
-    async def _invalidate_cv_cache(
-        self,
-        cv_id: int,
-    ) -> None:
-        """
-        Remove the cached CV detail.
-        """
-
-        await self.cache.delete(
-            self._detail_cache_key(
-                cv_id
+        if certification is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Certification not found",
             )
+
+        return certification
+
+    async def _ensure_unique_name(
+        self,
+        cv_id: int,
+        name: str,
+        exclude_id: int | None = None,
+    ) -> None:
+        """Ensure that a certification name is unique within a CV."""
+
+        existing = await self.repository.get_duplicate(
+            cv_id=cv_id,
+            name=name,
+            exclude_id=exclude_id,
         )
 
-    # Create a new certification.
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This certification already exists",
+            )
+
     async def create(
         self,
         cv_id: int,
         user_id: int,
         data: CVCertificationCreate,
     ) -> CVCertification:
-        """
-        Create a certification for a CV.
-        """
+        """Create a certification for a CV."""
 
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        values = DataNormalizer.normalize_model(
-            data
-        )
+        values = DataNormalizer.normalize_model(data)
 
-        existing = await self.repository.get_duplicate(
-            cv_id=cv_id,
-            name=values["name"],
-        )
+        await self._ensure_unique_name(cv_id, values["name"])
 
-        if existing is not None:
-            raise HTTPException(
-                status_code=409,
-                detail="This certification already exists",
-            )
+        certification = CVCertification(cv_id=cv_id, **values)
 
-        certification = CVCertification(
-            cv_id=cv_id,
-            **values,
-        )
-
-        await self.repository.create(
-            certification
-        )
+        await self.repository.create(certification)
 
         await self.session.commit()
-        await self.session.refresh(
-            certification
-        )
+        await self.session.refresh(certification)
 
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
 
         return certification
 
-    # Update an existing certification.
     async def update(
         self,
         certification_id: int,
         user_id: int,
         data: CVCertificationUpdate,
     ) -> CVCertification:
-        """
-        Update an existing certification.
-        """
+        """Update an existing certification."""
 
-        certification = await self.repository.get_by_id(
-            certification_id
-        )
-
-        if certification is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Certification not found",
-            )
+        certification = await self._get_certification(certification_id)
 
         await self.ownership.verify_certification(
             certification_id,
@@ -174,64 +113,32 @@ class CVCertificationService:
             exclude_unset=True,
         )
 
-        name = values.get(
-            "name",
-            certification.name,
-        )
-
-        existing = await self.repository.get_duplicate(
+        await self._ensure_unique_name(
             cv_id=certification.cv_id,
-            name=name,
+            name=values.get("name", certification.name),
             exclude_id=certification_id,
         )
 
-        if existing is not None:
-            raise HTTPException(
-                status_code=409,
-                detail="This certification already exists",
-            )
-
         for field, value in values.items():
-            setattr(
-                certification,
-                field,
-                value,
-            )
+            setattr(certification, field, value)
 
-        await self.repository.update(
-            certification
-        )
+        await self.repository.update(certification)
 
         await self.session.commit()
-        await self.session.refresh(
-            certification
-        )
+        await self.session.refresh(certification)
 
-        await self._invalidate_cv_cache(
-            certification.cv_id
-        )
+        await self._invalidate_cv_cache(certification.cv_id)
 
         return certification
 
-    # Delete an existing certification.
     async def delete(
         self,
         certification_id: int,
         user_id: int,
     ) -> None:
-        """
-        Delete an existing certification.
-        """
+        """Delete an existing certification."""
 
-        certification = await self.repository.get_by_id(
-            certification_id
-        )
-
-        if certification is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Certification not found",
-            )
+        certification = await self._get_certification(certification_id)
 
         await self.ownership.verify_certification(
             certification_id,
@@ -240,12 +147,7 @@ class CVCertificationService:
 
         cv_id = certification.cv_id
 
-        await self.repository.delete(
-            certification
-        )
-
+        await self.repository.delete(certification)
         await self.session.commit()
 
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)

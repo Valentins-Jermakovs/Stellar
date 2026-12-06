@@ -1,15 +1,8 @@
-# ==============================
-# Library imports
-# ==============================
+"""Services for managing the global skill catalog and CV skill associations."""
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
-
-
-# ==============================
-# Application imports
-# ==============================
 
 from app.models import CVSkill, Skill
 from app.repositories import (
@@ -27,154 +20,79 @@ from app.utils import DataNormalizer
 from .ownership import CVOwnershipService
 
 
-# ==============================
-# Global skill service
-# ==============================
-
 class SkillService:
-    """
-    This class handles operations with the global skill catalog.
+    """Manage the global skill catalog."""
 
-    It provides methods for creating, retrieving, and searching
-    skills that can be reused across multiple CVs.
-    """
-
-    def __init__(
-        self,
-        session: AsyncSession,
-    ):
-        """Initialize the service dependencies."""
+    def __init__(self, session: AsyncSession):
         self.session = session
+        self.repository = SkillRepository(session)
 
-        # Repository for global skill operations
-        self.repository = SkillRepository(
-            session
-        )
-
-    async def create(
-        self,
-        data: SkillCreate,
-    ) -> Skill:
+    async def create(self, data: SkillCreate) -> Skill:
         """Create a skill or return an existing one."""
-        values = DataNormalizer.normalize_model(
-            data
-        )
 
-        existing = await self.repository.get_by_name(
-            values["name"]
-        )
+        values = DataNormalizer.normalize_model(data)
+        existing = await self.repository.get_by_name(values["name"])
 
         if existing is not None:
             return existing
 
-        skill = Skill(
-            name=values["name"]
-        )
+        skill = Skill(name=values["name"])
 
-        await self.repository.create(
-            skill
-        )
-
+        await self.repository.create(skill)
         await self.session.commit()
-        await self.session.refresh(
-            skill
-        )
+        await self.session.refresh(skill)
 
         return skill
 
-    async def get_by_id(
-        self,
-        skill_id: int,
-    ) -> Skill:
-        """Return a global skill by its ID."""
-        skill = await self.repository.get_by_id(
-            skill_id
-        )
+    async def get_by_id(self, skill_id: int) -> Skill:
+        """Retrieve a skill by ID."""
+
+        skill = await self.repository.get_by_id(skill_id)
 
         if skill is None:
             raise HTTPException(
-                status_code=404,
+                status_code=status.HTTP_404_NOT_FOUND,
                 detail="Skill not found",
             )
 
         return skill
 
-    async def search(
-        self,
-        query: str | None = None,
-    ) -> list[Skill]:
-        """Return up to ten global skills matching the query."""
+    async def search(self, query: str | None = None) -> list[Skill]:
+        """Search the global skill catalog."""
+
         if query is not None:
-            query = DataNormalizer.normalize_string(
-                query
-            )
+            query = DataNormalizer.normalize_string(query) or None
 
-            if not query:
-                query = None
+        return await self.repository.search(query=query, limit=10)
 
-        return await self.repository.search(
-            query=query,
-            limit=10,
-        )
-
-
-# ==============================
-# CV skill service
-# ==============================
 
 class CVSkillService:
-    """
-    This class handles skills associated with a CV.
+    """Manage skill associations with CVs."""
 
-    It provides methods for adding, updating, and removing skills,
-    while also validating CV ownership and maintaining the cache.
-    """
-
-    def __init__(
-        self,
-        session: AsyncSession,
-        redis: Redis,
-    ):
-        """Initialize the service dependencies."""
+    def __init__(self, session: AsyncSession, redis: Redis):
         self.session = session
+        self.repository = CVSkillRepository(session)
+        self.skill_repository = SkillRepository(session)
+        self.ownership = CVOwnershipService(session)
+        self.cache = CacheRepository(redis)
 
-        # Repository for CV skill associations
-        self.repository = CVSkillRepository(
-            session
-        )
+    async def _invalidate_cv_cache(self, cv_id: int) -> None:
+        """Invalidate cached CV details."""
 
-        # Repository for global skill operations
-        self.skill_repository = SkillRepository(
-            session
-        )
+        await self.cache.delete(f"cv:{cv_id}:detail")
 
-        # Service for CV ownership validation
-        self.ownership = CVOwnershipService(
-            session
-        )
+    async def _get_cv_skill(self, cv_id: int, skill_id: int) -> CVSkill:
+        """Retrieve a CV skill association or raise a 404 error."""
 
-        # Repository for Redis cache operations
-        self.cache = CacheRepository(
-            redis
-        )
+        cv_skill = await self.repository.get(cv_id, skill_id)
 
-    def _detail_cache_key(
-        self,
-        cv_id: int,
-    ) -> str:
-        """Build the cache key for a CV detail."""
-        return f"cv:{cv_id}:detail"
-
-    async def _invalidate_cv_cache(
-        self,
-        cv_id: int,
-    ) -> None:
-        """Remove the cached CV detail."""
-        await self.cache.delete(
-            self._detail_cache_key(
-                cv_id
+        if cv_skill is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="CV skill not found",
             )
-        )
+
+        return cv_skill
 
     async def add(
         self,
@@ -183,51 +101,32 @@ class CVSkillService:
         data: CVSkillCreate,
     ) -> CVSkill:
         """Add a global skill to a CV."""
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
 
-        skill = await self.skill_repository.get_by_id(
-            data.skill_id
-        )
+        await self.ownership.verify_cv(cv_id, user_id)
+
+        skill = await self.skill_repository.get_by_id(data.skill_id)
 
         if skill is None:
             raise HTTPException(
-                status_code=404,
+                status_code=status.HTTP_404_NOT_FOUND,
                 detail="Skill not found",
             )
 
-        existing = await self.repository.get(
-            cv_id,
-            data.skill_id,
-        )
+        existing = await self.repository.get(cv_id, data.skill_id)
 
         if existing is not None:
             raise HTTPException(
-                status_code=409,
+                status_code=status.HTTP_409_CONFLICT,
                 detail="Skill already added to CV",
             )
 
-        values = DataNormalizer.normalize_model(
-            data
-        )
+        values = DataNormalizer.normalize_model(data)
+        cv_skill = CVSkill(cv_id=cv_id, **values)
 
-        cv_skill = CVSkill(
-            cv_id=cv_id,
-            **values,
-        )
-
-        await self.repository.create(
-            cv_skill
-        )
-
+        await self.repository.create(cv_skill)
         await self.session.commit()
 
-        # Invalidate cached CV data after modification
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
 
         return cv_skill
 
@@ -239,21 +138,10 @@ class CVSkillService:
         data: CVSkillUpdate,
     ) -> CVSkill:
         """Update a skill association in a CV."""
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
 
-        cv_skill = await self.repository.get(
-            cv_id,
-            skill_id,
-        )
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        if cv_skill is None:
-            raise HTTPException(
-                status_code=404,
-                detail="CV skill not found",
-            )
+        cv_skill = await self._get_cv_skill(cv_id, skill_id)
 
         values = DataNormalizer.normalize_model(
             data,
@@ -261,25 +149,13 @@ class CVSkillService:
         )
 
         for field, value in values.items():
-            setattr(
-                cv_skill,
-                field,
-                value,
-            )
+            setattr(cv_skill, field, value)
 
-        await self.repository.update(
-            cv_skill
-        )
-
+        await self.repository.update(cv_skill)
         await self.session.commit()
-        await self.session.refresh(
-            cv_skill
-        )
+        await self.session.refresh(cv_skill)
 
-        # Invalidate cached CV data after modification
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
 
         return cv_skill
 
@@ -290,29 +166,12 @@ class CVSkillService:
         skill_id: int,
     ) -> None:
         """Remove a skill association from a CV."""
-        await self.ownership.verify_cv(
-            cv_id,
-            user_id,
-        )
 
-        cv_skill = await self.repository.get(
-            cv_id,
-            skill_id,
-        )
+        await self.ownership.verify_cv(cv_id, user_id)
 
-        if cv_skill is None:
-            raise HTTPException(
-                status_code=404,
-                detail="CV skill not found",
-            )
+        cv_skill = await self._get_cv_skill(cv_id, skill_id)
 
-        await self.repository.delete(
-            cv_skill
-        )
-
+        await self.repository.delete(cv_skill)
         await self.session.commit()
 
-        # Invalidate cached CV data after modification
-        await self._invalidate_cv_cache(
-            cv_id
-        )
+        await self._invalidate_cv_cache(cv_id)
