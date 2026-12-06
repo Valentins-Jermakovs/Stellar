@@ -1,6 +1,4 @@
-# ==============================
-# Library imports
-# ==============================
+"""Application configuration loaded from environment variables."""
 
 from pydantic_settings import (
     BaseSettings,
@@ -8,37 +6,27 @@ from pydantic_settings import (
 )
 
 
-# ==============================
-# Application settings
-# ==============================
-
 class Settings(BaseSettings):
-    """
-    This class represents the application settings.
+    """Application settings and environment variable validation."""
 
-    It uses Pydantic's `BaseSettings` to load and validate
-    configuration values from environment variables and the `.env` file.
-    """
-
-    # PostgreSQL connection settings.
+    # PostgreSQL
     POSTGRES_HOST: str
     POSTGRES_PORT: int
     POSTGRES_DB: str
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
 
-    # Redis connection settings.
+    # Redis
     REDIS_HOST: str
     REDIS_PORT: int
     REDIS_DB: int
     REDIS_PASSWORD: str | None = None
 
-    # JWT token settings.
+    # JWT
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
-    # .env file configuration.
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -46,5 +34,4 @@ class Settings(BaseSettings):
     )
 
 
-# Create an instance of the settings class.
 settings = Settings()

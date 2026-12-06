@@ -1,6 +1,4 @@
-# ==============================
-# Database utilities
-# ==============================
+"""Shared infrastructure utilities for the Stellar application."""
 
 from .database import (
     async_session,
@@ -8,21 +6,9 @@ from .database import (
     get_session,
     init_db,
 )
-
-
-# ==============================
-# Redis utilities
-# ==============================
-
 from .redis import (
     close_redis,
     get_redis,
     redis,
 )
-
-
-# ==============================
-# Application settings
-# ==============================
-
 from .settings import settings
