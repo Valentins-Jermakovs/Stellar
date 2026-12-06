@@ -1,4 +1,3 @@
-
 services:
 
   # ==============================
@@ -10,7 +9,7 @@ services:
       context: .
       dockerfile: Dockerfile
 
-    container_name: stellar
+    restart: unless-stopped
 
     env_file:
       - .env
@@ -37,8 +36,6 @@ services:
       retries: 3
       start_period: 15s
 
-    restart: unless-stopped
-
     networks:
       back_end:
         aliases:
@@ -52,12 +49,12 @@ services:
   stellar_db:
     image: postgres:18
 
-    container_name: stellar_db
+    restart: unless-stopped
 
     environment:
-      POSTGRES_DB: stellar
-      POSTGRES_USER: admin
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      POSTGRES_DB: "${POSTGRES_DB:?Set POSTGRES_DB in .env}"
 
     ports:
       - "5440:5432"
@@ -69,16 +66,16 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U admin -d stellar"
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
         ]
       interval: 5s
       timeout: 5s
       retries: 10
 
-    restart: unless-stopped
-
     networks:
-      - back_end
+      back_end:
+        aliases:
+          - stellar-postgres
 
 
   # ==============================
@@ -88,18 +85,18 @@ services:
   stellar_redis:
     image: redis:8-alpine
 
-    container_name: stellar_redis
+    restart: unless-stopped
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
 
     ports:
       - "6380:6379"
 
     volumes:
       - stellar_redis_data:/data
-
-    command:
-      - redis-server
-      - --appendonly
-      - "yes"
 
     healthcheck:
       test:
@@ -112,10 +109,10 @@ services:
       timeout: 3s
       retries: 10
 
-    restart: unless-stopped
-
     networks:
-      - back_end
+      back_end:
+        aliases:
+          - stellar-redis
 
 
 # ==============================

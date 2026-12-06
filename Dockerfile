@@ -1,4 +1,3 @@
-
 # ==============================
 # Base Image
 # ==============================
@@ -12,7 +11,7 @@ FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/project/app
+    PYTHONPATH=/project
 
 
 # ==============================
@@ -26,11 +25,12 @@ WORKDIR /project
 # System Dependencies
 # ==============================
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpango-1.0-0 \
-    libharfbuzz0b \
-    libpangoft2-1.0-0 \
-    libharfbuzz-subset0 \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpango-1.0-0 \
+        libharfbuzz0b \
+        libpangoft2-1.0-0 \
+        libharfbuzz-subset0 \
     && rm -rf /var/lib/apt/lists/*
 
 
@@ -62,7 +62,9 @@ RUN groupadd --system app \
 
 COPY app ./app
 
-RUN chmod -R a+rX /project/app
+RUN chmod -R a+rX /project/app \
+    && mkdir -p /project/generated_pdfs \
+    && chown app:app /project/generated_pdfs
 
 
 # ==============================
