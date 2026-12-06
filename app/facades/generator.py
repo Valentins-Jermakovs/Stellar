@@ -1,49 +1,28 @@
-# ==============================
-# Library imports
-# ==============================
+"""Facade for CV document generation."""
 
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
-# ==============================
-# Application imports
-# ==============================
-
 from app.schemas import (
     CVLocale,
     CVTemplate,
 )
-
 from app.services import (
     CVDocumentService,
     CVGeneratorService,
 )
 
 
-# ==============================
-# CV generator facade
-# ==============================
-
 class CVGeneratorFacade:
-    """
-    Provide a simplified interface for CV generation.
-    """
+    """Provide an interface for CV generation."""
 
     def __init__(
         self,
         session: AsyncSession,
         templates_path: Path,
     ):
-        """
-        Initialize document and generator services.
-        """
-
-        self.document_service = CVDocumentService(
-            session
-        )
-
+        self.document_service = CVDocumentService(session)
         self.generator_service = CVGeneratorService(
             templates_path=templates_path,
         )
@@ -55,9 +34,7 @@ class CVGeneratorFacade:
         template: CVTemplate,
         language: CVLocale,
     ) -> bytes:
-        """
-        Generate a CV PDF using the selected template and language.
-        """
+        """Generate a CV PDF using the selected template and language."""
 
         document = await self.document_service.get_document(
             cv_id=cv_id,
