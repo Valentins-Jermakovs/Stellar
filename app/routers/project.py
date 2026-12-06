@@ -1,40 +1,14 @@
-# ==============================
-# Library imports
-# ==============================
-
-from fastapi import (
-    APIRouter,
-    Depends,
-    status,
-)
-
-
-# ==============================
-# Application imports
-# ==============================
+from fastapi import APIRouter, Depends, status
 
 from app.facades import CVProjectFacade
-
 from app.schemas import (
     CVProjectCreate,
     CVProjectRead,
     CVProjectUpdate,
 )
 
+from .dependencies import get_project_facade, jwt_auth
 
-# ==============================
-# Router dependencies
-# ==============================
-
-from .dependencies import (
-    get_project_facade,
-    jwt_auth,
-)
-
-
-# ==============================
-# CV project router
-# ==============================
 
 router = APIRouter(
     prefix="/cvs/{cv_id}/projects",
@@ -42,7 +16,6 @@ router = APIRouter(
 )
 
 
-# Create a new project for a CV.
 @router.post(
     "",
     response_model=CVProjectRead,
@@ -51,17 +24,9 @@ router = APIRouter(
 async def create_project(
     cv_id: int,
     data: CVProjectCreate,
-    current_user: dict = Depends(
-        jwt_auth.get_current_user
-    ),
-    facade: CVProjectFacade = Depends(
-        get_project_facade
-    ),
+    current_user: dict = Depends(jwt_auth.get_current_user),
+    facade: CVProjectFacade = Depends(get_project_facade),
 ):
-    """
-    Create a new project for a CV.
-    """
-
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -69,7 +34,6 @@ async def create_project(
     )
 
 
-# Update an existing project.
 @router.patch(
     "/{project_id}",
     response_model=CVProjectRead,
@@ -78,17 +42,9 @@ async def update_project(
     cv_id: int,
     project_id: int,
     data: CVProjectUpdate,
-    current_user: dict = Depends(
-        jwt_auth.get_current_user
-    ),
-    facade: CVProjectFacade = Depends(
-        get_project_facade
-    ),
+    current_user: dict = Depends(jwt_auth.get_current_user),
+    facade: CVProjectFacade = Depends(get_project_facade),
 ):
-    """
-    Update an existing project.
-    """
-
     return await facade.update(
         project_id=project_id,
         user_id=int(current_user["sub"]),
@@ -96,7 +52,6 @@ async def update_project(
     )
 
 
-# Delete an existing project.
 @router.delete(
     "/{project_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -104,17 +59,9 @@ async def update_project(
 async def delete_project(
     cv_id: int,
     project_id: int,
-    current_user: dict = Depends(
-        jwt_auth.get_current_user
-    ),
-    facade: CVProjectFacade = Depends(
-        get_project_facade
-    ),
+    current_user: dict = Depends(jwt_auth.get_current_user),
+    facade: CVProjectFacade = Depends(get_project_facade),
 ):
-    """
-    Delete an existing project.
-    """
-
     await facade.delete(
         project_id=project_id,
         user_id=int(current_user["sub"]),
