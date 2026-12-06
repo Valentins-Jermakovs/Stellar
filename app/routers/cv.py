@@ -1,3 +1,5 @@
+"""API routes for managing CVs."""
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.facades import CVFacade
@@ -28,6 +30,8 @@ async def create_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVFacade = Depends(get_cv_facade),
 ):
+    """Create a new CV for the authenticated user."""
+
     return await facade.create(
         user_id=int(current_user["sub"]),
         data=data,
@@ -48,6 +52,8 @@ async def search_cvs(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVFacade = Depends(get_cv_facade),
 ):
+    """Retrieve the authenticated user's CVs with pagination."""
+
     return await facade.search(
         user_id=int(current_user["sub"]),
         query=query,
@@ -65,6 +71,8 @@ async def get_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVFacade = Depends(get_cv_facade),
 ):
+    """Retrieve a CV with its associated information."""
+
     return await facade.get_by_id(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -81,6 +89,8 @@ async def update_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVFacade = Depends(get_cv_facade),
 ):
+    """Update an existing CV."""
+
     return await facade.update(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -97,6 +107,8 @@ async def delete_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVFacade = Depends(get_cv_facade),
 ):
+    """Delete an existing CV."""
+
     await facade.delete(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),

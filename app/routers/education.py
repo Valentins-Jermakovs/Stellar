@@ -1,3 +1,5 @@
+"""API routes for managing CV education entries."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.facades import CVEducationFacade
@@ -27,6 +29,8 @@ async def create_education(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVEducationFacade = Depends(get_education_facade),
 ):
+    """Create an education entry for a CV."""
+
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -45,6 +49,8 @@ async def update_education(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVEducationFacade = Depends(get_education_facade),
 ):
+    """Update an existing CV education entry."""
+
     return await facade.update(
         education_id=education_id,
         user_id=int(current_user["sub"]),
@@ -62,6 +68,8 @@ async def delete_education(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVEducationFacade = Depends(get_education_facade),
 ):
+    """Delete an existing CV education entry."""
+
     await facade.delete(
         education_id=education_id,
         user_id=int(current_user["sub"]),

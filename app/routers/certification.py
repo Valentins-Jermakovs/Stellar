@@ -1,3 +1,5 @@
+"""API routes for managing CV certifications."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.facades import CVCertificationFacade
@@ -27,6 +29,8 @@ async def create_certification(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVCertificationFacade = Depends(get_certification_facade),
 ):
+    """Create a certification associated with a CV."""
+
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -39,11 +43,14 @@ async def create_certification(
     response_model=CVCertificationRead,
 )
 async def update_certification(
+    cv_id: int,
     certification_id: int,
     data: CVCertificationUpdate,
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVCertificationFacade = Depends(get_certification_facade),
 ):
+    """Update an existing CV certification."""
+
     return await facade.update(
         certification_id=certification_id,
         user_id=int(current_user["sub"]),
@@ -56,10 +63,13 @@ async def update_certification(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_certification(
+    cv_id: int,
     certification_id: int,
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVCertificationFacade = Depends(get_certification_facade),
 ):
+    """Delete an existing CV certification."""
+
     await facade.delete(
         certification_id=certification_id,
         user_id=int(current_user["sub"]),

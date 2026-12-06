@@ -1,3 +1,5 @@
+"""API routes for managing CV work experience entries."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.facades import CVExperienceFacade
@@ -27,6 +29,8 @@ async def create_experience(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVExperienceFacade = Depends(get_experience_facade),
 ):
+    """Create a work experience entry for a CV."""
+
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -45,6 +49,8 @@ async def update_experience(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVExperienceFacade = Depends(get_experience_facade),
 ):
+    """Update an existing CV experience entry."""
+
     return await facade.update(
         experience_id=experience_id,
         user_id=int(current_user["sub"]),
@@ -62,6 +68,8 @@ async def delete_experience(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVExperienceFacade = Depends(get_experience_facade),
 ):
+    """Delete an existing CV experience entry."""
+
     await facade.delete(
         experience_id=experience_id,
         user_id=int(current_user["sub"]),

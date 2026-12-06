@@ -1,3 +1,5 @@
+"""API routes for managing languages and CV language associations."""
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.facades import CVLanguageFacade, LanguageFacade
@@ -19,6 +21,10 @@ from .dependencies import (
 router = APIRouter(tags=["Languages"])
 
 
+# Global language catalog
+# ---------------------------------------------------------------------
+
+
 @router.post(
     "/languages",
     response_model=LanguageRead,
@@ -29,6 +35,8 @@ async def create_language(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: LanguageFacade = Depends(get_language_facade),
 ):
+    """Create a new language in the global catalog."""
+
     return await facade.create(data)
 
 
@@ -44,6 +52,8 @@ async def search_languages(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: LanguageFacade = Depends(get_language_facade),
 ):
+    """Search the global language catalog."""
+
     return await facade.search(query=query)
 
 
@@ -56,7 +66,13 @@ async def get_language(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: LanguageFacade = Depends(get_language_facade),
 ):
+    """Retrieve a language from the global catalog."""
+
     return await facade.get_by_id(language_id)
+
+
+# CV language associations
+# ---------------------------------------------------------------------
 
 
 @router.post(
@@ -70,6 +86,8 @@ async def add_language_to_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVLanguageFacade = Depends(get_cv_language_facade),
 ):
+    """Associate a language with a CV."""
+
     return await facade.add(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -88,6 +106,8 @@ async def update_cv_language(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVLanguageFacade = Depends(get_cv_language_facade),
 ):
+    """Update a language association in a CV."""
+
     return await facade.update(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -106,6 +126,8 @@ async def delete_cv_language(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVLanguageFacade = Depends(get_cv_language_facade),
 ):
+    """Remove a language association from a CV."""
+
     await facade.delete(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),

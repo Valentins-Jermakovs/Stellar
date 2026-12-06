@@ -1,3 +1,5 @@
+"""WebSocket endpoints for monitoring server performance."""
+
 import asyncio
 
 import psutil
@@ -19,6 +21,9 @@ async def metrics_websocket(
     websocket: WebSocket,
     token: str | None = Query(default=None),
 ):
+    """Stream real-time server metrics to authenticated administrators."""
+
+    # Authenticate the WebSocket connection.
     if token is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
@@ -38,17 +43,18 @@ async def metrics_websocket(
 
     process = psutil.Process()
 
+    # Stream process metrics until the connection is closed.
     try:
         while True:
             memory = process.memory_info()
 
-            data: SystemMetricsResponse = {
-                "cpu_percent": process.cpu_percent(),
-                "memory_percent": round(process.memory_percent(), 2),
-                "memory_used_mb": round(memory.rss / (1024 ** 2)),
-            }
+            data = SystemMetricsResponse(
+                cpu_percent=process.cpu_percent(),
+                memory_percent=round(process.memory_percent(), 2),
+                memory_used_mb=round(memory.rss / (1024 ** 2)),
+            )
 
-            await websocket.send_json(data)
+            await websocket.send_json(data.model_dump())
             await asyncio.sleep(1)
 
     except WebSocketDisconnect:

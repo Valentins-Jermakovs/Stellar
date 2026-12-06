@@ -1,3 +1,5 @@
+"""API routes for generating CV documents."""
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
@@ -20,6 +22,8 @@ async def generate_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVGeneratorFacade = Depends(get_generator_facade),
 ):
+    """Generate a PDF document from an existing CV."""
+
     pdf = await facade.generate(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),

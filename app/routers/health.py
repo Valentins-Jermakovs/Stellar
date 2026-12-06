@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+"""API health and readiness endpoints for monitoring service availability."""
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
 
 from app.config.database import engine
@@ -13,6 +15,8 @@ router = APIRouter(tags=["Health"])
 async def health_check(
     admin: dict = Depends(jwt_auth.require_roles(["admin"])),
 ) -> dict[str, str]:
+    """Return the API health status for administrators."""
+
     return {"status": "ok"}
 
 
@@ -20,12 +24,14 @@ async def health_check(
 async def readiness_check(
     admin: dict = Depends(jwt_auth.require_roles(["admin"])),
 ) -> dict[str, str]:
+    """Check database and Redis availability."""
+
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
     except Exception:
         raise HTTPException(
-            status_code=503,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is unavailable.",
         ) from None
 
@@ -34,7 +40,7 @@ async def readiness_check(
         await redis.ping()
     except Exception:
         raise HTTPException(
-            status_code=503,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Redis is unavailable.",
         ) from None
 

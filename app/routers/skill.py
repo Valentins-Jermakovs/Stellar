@@ -1,3 +1,5 @@
+"""API routes for managing skills and CV skill associations."""
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.facades import CVSkillFacade, SkillFacade
@@ -19,6 +21,10 @@ from .dependencies import (
 router = APIRouter(tags=["Skills"])
 
 
+# Global skill catalog
+# ---------------------------------------------------------------------
+
+
 @router.post(
     "/skills",
     response_model=SkillRead,
@@ -29,6 +35,8 @@ async def create_skill(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: SkillFacade = Depends(get_skill_facade),
 ):
+    """Create a new skill in the global catalog."""
+
     return await facade.create(data)
 
 
@@ -44,6 +52,8 @@ async def search_skills(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: SkillFacade = Depends(get_skill_facade),
 ):
+    """Search the global skill catalog."""
+
     return await facade.search(query=query)
 
 
@@ -56,7 +66,13 @@ async def get_skill(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: SkillFacade = Depends(get_skill_facade),
 ):
+    """Retrieve a skill from the global catalog."""
+
     return await facade.get_by_id(skill_id)
+
+
+# CV skill associations
+# ---------------------------------------------------------------------
 
 
 @router.post(
@@ -70,6 +86,8 @@ async def add_skill_to_cv(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVSkillFacade = Depends(get_cv_skill_facade),
 ):
+    """Associate a skill with a CV."""
+
     return await facade.add(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -88,6 +106,8 @@ async def update_cv_skill(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVSkillFacade = Depends(get_cv_skill_facade),
 ):
+    """Update a skill association in a CV."""
+
     return await facade.update(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -106,6 +126,8 @@ async def delete_cv_skill(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVSkillFacade = Depends(get_cv_skill_facade),
 ):
+    """Remove a skill association from a CV."""
+
     await facade.delete(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),

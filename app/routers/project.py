@@ -1,3 +1,5 @@
+"""API routes for managing CV projects."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.facades import CVProjectFacade
@@ -27,6 +29,8 @@ async def create_project(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVProjectFacade = Depends(get_project_facade),
 ):
+    """Create a project associated with a CV."""
+
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -45,6 +49,8 @@ async def update_project(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVProjectFacade = Depends(get_project_facade),
 ):
+    """Update an existing CV project."""
+
     return await facade.update(
         project_id=project_id,
         user_id=int(current_user["sub"]),
@@ -62,6 +68,8 @@ async def delete_project(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVProjectFacade = Depends(get_project_facade),
 ):
+    """Delete an existing CV project."""
+
     await facade.delete(
         project_id=project_id,
         user_id=int(current_user["sub"]),

@@ -1,3 +1,5 @@
+"""API routes for managing CV personal information."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.facades import CVPersonalInfoFacade
@@ -27,6 +29,8 @@ async def create_personal_info(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVPersonalInfoFacade = Depends(get_personal_info_facade),
 ):
+    """Create personal information for a CV."""
+
     return await facade.create(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -44,6 +48,8 @@ async def update_personal_info(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVPersonalInfoFacade = Depends(get_personal_info_facade),
 ):
+    """Update personal information associated with a CV."""
+
     return await facade.update(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
@@ -60,6 +66,8 @@ async def delete_personal_info(
     current_user: dict = Depends(jwt_auth.get_current_user),
     facade: CVPersonalInfoFacade = Depends(get_personal_info_facade),
 ):
+    """Delete personal information from a CV."""
+
     await facade.delete(
         cv_id=cv_id,
         user_id=int(current_user["sub"]),
