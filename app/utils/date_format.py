@@ -1,14 +1,9 @@
-# ==============================
-# Library imports
-# ==============================
+"""Localized date formatting utilities."""
 
 from datetime import date
 
 
-# ==============================
-# Month translations
-# ==============================
-
+# Month names for supported languages.
 MONTHS = {
     "en": {
         1: "January",
@@ -39,58 +34,46 @@ MONTHS = {
         12: "декабря",
     },
     "lv": {
-        1: "janvāra",
-        2: "februāra",
-        3: "marta",
-        4: "aprīļa",
-        5: "maija",
-        6: "jūnija",
-        7: "jūlija",
-        8: "augusta",
-        9: "septembra",
-        10: "oktobra",
-        11: "novembra",
-        12: "decembra",
+        1: "janvāris",
+        2: "februāris",
+        3: "marts",
+        4: "aprīlis",
+        5: "maijs",
+        6: "jūnijs",
+        7: "jūlijs",
+        8: "augusts",
+        9: "septembris",
+        10: "oktobris",
+        11: "novembris",
+        12: "decembris",
     },
 }
 
 
-# ==============================
-# Date formatting
-# ==============================
+def _get_months(language: str) -> dict[int, str]:
+    """Retrieve month names for the selected language."""
 
-def format_month_year(
-    value: date,
-    language: str,
-) -> str:
-    """Format a date as month and year in the selected language."""
     months = MONTHS.get(language)
 
     if months is None:
-        raise ValueError(
-            f"Unsupported language: {language}"
-        )
+        raise ValueError(f"Unsupported language: {language}")
 
-    return f"{months[value.month]} {value.year}"
+    return months
 
 
-def format_full_date(
-    value: date,
-    language: str,
-) -> str:
-    """Format a date with day, month, and year in the selected language."""
-    months = MONTHS.get(language)
+def format_month_year(value: date, language: str) -> str:
+    """Format a date as month and year."""
 
-    if months is None:
-        raise ValueError(
-            f"Unsupported language: {language}"
-        )
-
-    return f"{value.day} {months[value.month]} {value.year}"
+    return f"{_get_months(language)[value.month]} {value.year}"
 
 
-def format_year(
-    value: date,
-) -> str:
+def format_full_date(value: date, language: str) -> str:
+    """Format a date with day, month, and year."""
+
+    return f"{value.day} {_get_months(language)[value.month]} {value.year}"
+
+
+def format_year(value: date) -> str:
     """Format a date as a year."""
+
     return str(value.year)

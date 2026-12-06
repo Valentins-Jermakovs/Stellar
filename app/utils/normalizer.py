@@ -1,31 +1,18 @@
-# ==============================
-# Library imports
-# ==============================
+"""Utilities for normalizing user-provided data."""
 
 from typing import Any
 
 from pydantic import BaseModel
 
 
-# ==============================
-# Data normalization
-# ==============================
-
 class DataNormalizer:
-    """
-    This class provides utilities for normalizing user-provided data.
-    """
-
+    """Normalize strings and Pydantic model data."""
 
     @staticmethod
-    def normalize_string(
-        value: str,
-    ) -> str:
-        
-        """Remove leading and trailing whitespace from a string."""
-        
-        return value.strip()
+    def normalize_string(value: str) -> str:
+        """Remove leading and trailing whitespace."""
 
+        return value.strip()
 
     @staticmethod
     def normalize_model(
@@ -33,18 +20,11 @@ class DataNormalizer:
         *,
         exclude_unset: bool = False,
     ) -> dict[str, Any]:
-        
-        """Return normalized values from a Pydantic model."""
+        """Extract model values and normalize string fields."""
 
-        values = model.model_dump(
-            exclude_unset=exclude_unset
-        )
+        values = model.model_dump(exclude_unset=exclude_unset)
 
-        # Normalize string values.
-        for field, value in values.items():
-            if isinstance(value, str):
-                values[field] = DataNormalizer.normalize_string(
-                    value
-                )
-
-        return values
+        return {
+            field: value.strip() if isinstance(value, str) else value
+            for field, value in values.items()
+        }

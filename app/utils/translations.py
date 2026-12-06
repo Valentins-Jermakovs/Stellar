@@ -1,7 +1,6 @@
-# ==============================
-# Translation strings
-# ==============================
+"""Localized strings for CV document generation."""
 
+# Supported translations: English, Russian, and Latvian.
 TRANSLATIONS = {
     "en": {
         "contact": "Contact",
@@ -22,7 +21,6 @@ TRANSLATIONS = {
         "phone": "Phone",
         "location": "Location",
     },
-
     "ru": {
         "contact": "Контакты",
         "profile": "Профиль",
@@ -42,7 +40,6 @@ TRANSLATIONS = {
         "phone": "Телефон",
         "location": "Местоположение",
     },
-
     "lv": {
         "contact": "Kontaktinformācija",
         "profile": "Profils",
